@@ -1,9 +1,3 @@
-Let's get this on paper. We will start with a title, a punchy abstract to hook the reader, and the Introduction (Section 1).
-
-Here is the first draft. Read through it and let me know if it captures the exact tone you want—whether you prefer it to be highly academic (like an arXiv paper) or a bit more narrative and engaging (like an engineering blog post).
-
----
-
 # Sculpting the Latent Space: Riemannian Neural ODEs for Language Modeling
 
 **Abstract**
@@ -11,7 +5,6 @@ Standard Transformer architectures and Euclidean Neural ODEs assume a flat, unif
 
 Through dual regularization—penalizing vector field magnitude and preserving local metric volume—we force the optimizer to actively terraform the latent space. We document the training dynamics of this system on the TinyStories dataset, detailing an initial chaotic "terraforming phase" restricted by geometric capacity, followed by a successful equilibrium using a 64-dimensional metric rank. Finally, we map the trajectory endpoints of the converged manifold, revealing that the Riemannian metric successfully carves out distinct, physically separated topographical basins for specific semantic and syntactic clusters (e.g., distinct valleys for physical nouns and active verbs).
 
----
 
 ### 1. Introduction: The Euclidean Problem
 
