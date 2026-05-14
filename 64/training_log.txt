@@ -1,0 +1,953 @@
+======================================================================
+ Riemannian Latent ODE  v2  ·  Pure Vector Field  ·  TinyStories
+======================================================================
+Parameters: 37.21M
+  encoder : 26.47M
+  metric  : 9.56M
+  ode.f   : 1.18M
+Loading TinyStories (train, cap=all)…
+Loading from cache: tinystories_cache_seq192.pkl
+  Loaded 2,119,719 samples from cache
+
+  Step     Loss     Field   logDet     Traj   fDecay     Lin  dt(s)
+--------------------------------------------------------------------
+    50   7.8854    1.9482  -142.004  16.3015   0.3656   0.961   544.1s
+======================================================================
+ Riemannian Latent ODE  v2  ·  Pure Vector Field  ·  TinyStories
+======================================================================
+Parameters: 37.21M
+  encoder : 26.47M
+  metric  : 9.56M
+  ode.f   : 1.18M
+Loading TinyStories (train, cap=all)…
+Loading from cache: tinystories_cache_seq192.pkl
+  Loaded 2,119,719 samples from cache
+
+  Step     Loss     Field   logDet     Traj   fDecay     Lin  dt(s)
+--------------------------------------------------------------------
+======================================================================
+ Riemannian Latent ODE  v2  ·  Pure Vector Field  ·  TinyStories
+======================================================================
+Parameters: 37.21M
+  encoder : 26.47M
+  metric  : 9.56M
+  ode.f   : 1.18M
+Loading TinyStories (train, cap=all)…
+Loading from cache: tinystories_cache_seq192.pkl
+  Loaded 2,119,719 samples from cache
+
+  Step     Loss     Field   logDet     Traj   fDecay     Lin  dt(s)
+--------------------------------------------------------------------
+======================================================================
+ Riemannian Latent ODE  v2  ·  Pure Vector Field  ·  TinyStories
+======================================================================
+Parameters: 37.21M
+  encoder : 26.47M
+  metric  : 9.56M
+  ode.f   : 1.18M
+Loading TinyStories (train, cap=all)…
+Loading from cache: tinystories_cache_seq192.pkl
+  Loaded 2,119,719 samples from cache
+
+  Step     Loss     Field   logDet     Traj   fDecay     Lin  dt(s)
+--------------------------------------------------------------------
+======================================================================
+ Riemannian Latent ODE  v2  ·  Pure Vector Field  ·  TinyStories
+======================================================================
+Parameters: 37.21M
+  encoder : 26.47M
+  metric  : 9.56M
+  ode.f   : 1.18M
+Loading TinyStories (train, cap=all)…
+Loading from cache: tinystories_cache_seq192.pkl
+======================================================================
+ Riemannian Latent ODE  v2  ·  Pure Vector Field  ·  TinyStories
+======================================================================
+Parameters: 32.47M
+  encoder : 26.47M
+  metric  : 4.82M
+  ode.f   : 1.18M
+Loading TinyStories (train, cap=all)…
+Loading from cache: tinystories_cache_seq192.pkl
+  Loaded 2,119,719 samples from cache
+
+  Step     Loss     Field   logDet     Traj   fDecay     Lin  dt(s)
+--------------------------------------------------------------------
+    50   7.9010    1.3881  -446.434  15.3824   0.3999   0.969   112.1s
+   100   6.5172    1.9112  -140.076  22.6795   0.1726   0.968   109.5s
+   150   5.6878    2.1065  -17.124  30.8193   0.0961   0.947   111.1s
+   200   5.1726    3.2315    4.750  37.1384   0.0772   0.949    95.9s
+   250   4.7605    2.4462    2.775  41.7295   0.0565   0.958   103.1s
+   300   4.4649    1.9497   -0.611  44.9826   0.0412   0.949   109.4s
+   350   4.2787    2.4020   -1.584  45.9668   0.0455   0.966    98.9s
+   400   4.1483    1.6208   -0.750  47.0376   0.0375   0.953   113.0s
+   450   4.0222    1.5529   -1.145  47.6291   0.0321   0.954   110.9s
+   500   3.9051    1.3518   -0.630  48.6954   0.0274   0.926   110.2s
+
+--- Generation at step 500 ---
+Step: 4  - Once upon a time, a little girl named Lily always always Joe. One day now don't find some zoom together and saw a little girl named Lily was, Lucy boy.
+
+" belonged one!"led and does you a satisfied on the river too happy.
+
+She asked Timmy's all bear said, " ! I want
+
+Step: 8  - Once upon a time, a little girl named Lucy was one day she went to come on the bear. One day, so happy because herara was time for a man called very smile in the queen matter.
+
+One day, I go home and saw a my toys that she heard a head. It was going to go home,
+
+Step: 16 - Once upon a time, a little girl named Lily wanted to have some you. One day she could have many galaxies and a good grand for her mommy with an old.
+
+"I'm strange, it is a Lily smiled and helped her hungry. But they give up the soup, she didn't want to fly in theirocument
+
+Step: 32 - Once upon a time, a little girl named Jane called though the sky liked to play with her toys and his But what was saw a goodin man would today. She said yes, she looked around them from her hand and magical glad to say quant to play with a lumber. Every day, she went home from the ground about lots of
+
+   550   3.8339    1.3095   -0.905  49.2848   0.0271   0.947   119.9s
+   600   3.7162    1.3675   -0.848  49.4930   0.0279   0.946   107.8s
+   650   3.7151    1.2305   -1.054  50.2865   0.0261   0.936   110.0s
+   700   3.6348    1.1619   -0.988  51.2956   0.0244   0.938   114.5s
+   750   3.6186    1.0784   -0.153  51.1039   0.0233   0.939   106.2s
+   800   3.5507    1.1631   -0.666  51.2248   0.0240   0.935   101.9s
+   850   3.5027    0.9439   -0.236  52.2578   0.0220   0.928   110.2s
+   900   3.4763    1.1272   -0.773  52.4012   0.0235   0.931   105.5s
+   950   3.4256    0.9677   -0.374  52.9036   0.0212   0.919   111.1s
+  1000   3.3839    1.1091   -0.805  52.6419   0.0233   0.933    98.2s
+
+--- Generation at step 1000 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park with her friends. She was very excited and just as she noticed some fooded in the park, so a big hungry. She grabbed her puddle and saw it with lots of colourful and watched them by.
+
+After a big church soon, she went outside to
+
+Step: 8  - Once upon a time, a little girl named Lily was so proud. She had never liked to work at all day her mom and need the park when she saw a cave on a new snow. 
+
+One day, they were playing with little girl to be would have a house. She asked her mom - she could take out and
+
+Step: 16 - Once upon a time, a little girl named Sue. She was feeling very each other and her dolls with them in the ground, she. One day, Lily went to a big hug of her mom came in the fight. She saw an idea and hugged it was so grateful to go home for help.
+
+Lily wanted the room
+
+Step: 32 - Once upon a time, a little girl named Sally still proud of her house. She had an idea that she was scared to buy lots of blocks day, her name from cookies and a salt around theish near an idea.
+
+Every day, Lucy's mommy said yes because she had a surprise. And it was so important,
+
+  1050   3.3693    1.0511   -0.394  53.3549   0.0221   0.921   115.1s
+  1100   3.3522    0.8994   -0.359  53.2504   0.0203   0.904   111.8s
+  1150   3.2993    1.1113   -0.960  53.3545   0.0226   0.922   102.7s
+  1200   3.2614    1.0877    0.689  54.1473   0.0218   0.908   107.9s
+  1250   3.2777    0.9926   -0.902  54.0359   0.0216   0.926   105.1s
+  1300   3.2389    0.9412   -0.491  54.2394   0.0207   0.910   107.5s
+  1350   3.1723    1.1058    0.033  54.5024   0.0222   0.918   105.6s
+  1400   3.1659    1.0517   -0.434  54.6331   0.0216   0.914   105.0s
+  1450   3.1202    0.9108   -0.319  55.1554   0.0198   0.911   113.1s
+  1500   3.1133    1.2440   -0.207  55.0849   0.0229   0.918   103.5s
+
+--- Generation at step 1500 ---
+Step: 4  - Once upon a time, a little girl named Lily was feeling very escape. She liked to see all day long things about singing, old toys and pretty it. She wanted to play with her toy box from the cross at a big, pretty Henry. She picked up the pitch and showed it to her room and happily at Molly for being a
+
+Step: 8  - Once upon a time, a little girl named Lily went to the park with her mom. They saw that asked, "You have!" Lily said, "It's it. It is that?"
+
+The kind and the shoulders asked, "Yes, Lily. Can I play with." Tim replied, "I'm looking for a toy
+
+Step: 16 - Once upon a time, a little girl named Lily was playing outside with her toy truck. She liked to look and explore the sky, but she was too fast because of her head. She couldn't stay up to the store, but Lily didn't be careful because she saw a bird in her room. She said yes, "Yes,
+
+Step: 32 - Once upon a time, a little girl named Lily went outside to play games. She saw the wind I want a cat in her hand, sound for you to play. They said: "Look at me." 
+At the game, Lily was sad. He looked like some wheel to be careful and see how many colors." 
+
+
+  1550   3.1186    0.8713    0.186  55.1493   0.0194   0.903   121.8s
+  1600   3.0721    1.1046   -0.936  55.0174   0.0217   0.915   106.7s
+  1650   3.0566    0.9735    0.114  55.5128   0.0204   0.905   111.9s
+  1700   3.0266    1.0649    0.012  55.3404   0.0210   0.902   110.8s
+  1750   3.0055    1.0700   -0.438  55.4762   0.0209   0.904   103.1s
+  1800   3.0021    1.1009   -0.124  56.0617   0.0213   0.905   115.3s
+  1850   2.9846    0.9288   -0.925  55.9300   0.0193   0.891   129.4s
+  1900   2.9547    0.9764    0.027  56.0975   0.0199   0.891   126.3s
+  1950   2.9286    1.0683   -0.434  56.0398   0.0203   0.880   128.7s
+  2000   2.9128    0.8917   -0.510  56.1861   0.0191   0.891   122.5s
+
+--- Generation at step 2000 ---
+Step: 4  - Once upon a time, a little girl called trouble. She was only three years old and she liked to hop around the sun with her hands. One day, Tie's mom took him to some white flowers with her clothes.
+
+Together they arrived, pand was so excited to be hungry and in a distantody. The little girl
+
+Step: 8  - Once upon a time, a little girl named Lily wanted to go outside. She went for an adventure with her dad, and saw a big tree in the air. 
+
+Lily was so happy to see what it just want that the tree made her. 
+
+Lily wanted to grab it and play with the tree in
+
+Step: 16 - Once upon a time, a little girl called Amy was three years old and he liked to play with his friends. Every day, Amy went outside when she saw something strange happened. She asked the pray to come out of his door and Max a leaves. 
+
+"Hi, Sam!" Lily said excitedly in the needs and tried
+
+Step: 32 - Once upon a time, a little girl named Lily was very sleepy. One sunny day she went to the store and saw a shiny brother who was scared, but her friend she stayed there.
+
+Lily said to Max and they decided to play a game, but Lily was still careful when she took him. But her friend said no
+
+  2050   2.9239    1.1216   -0.279  56.0768   0.0209   0.884   132.4s
+  2100   2.9079    0.9627   -0.063  55.8154   0.0197   0.890   125.5s
+  2150   2.8767    0.8974   -0.255  56.0330   0.0193   0.888   127.3s
+  2200   2.8532    0.9958   -0.574  56.0857   0.0200   0.888   118.0s
+  2250   2.8452    1.0892   -0.588  56.6339   0.0205   0.884   110.7s
+  2300   2.8010    0.9787    0.496  57.0741   0.0203   0.895   109.3s
+  2350   2.8333    1.3031   -0.644  56.4216   0.0225   0.899    99.6s
+  2400   2.7997    1.2012   -0.087  56.7777   0.0219   0.894   103.8s
+  2450   2.7943    1.0587   -0.596  56.5998   0.0204   0.881   106.9s
+  2500   2.7793    0.9366   -0.927  56.5440   0.0196   0.883   111.4s
+
+--- Generation at step 2500 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park with her mom. They saw a big house in the garden, flowers and asked what was going to come along. 
+
+Lily thought it would be nice and bugs by the garden. She asked her mom if they could go home, look for a moment and
+
+Step: 8  - Once upon a time, a little girl named Amy went to the park with her mommy. They saw some lot of different things that looked at it all the colors, and a soil. The box was some ice cream.
+
+At the surprise, Amy's mommy smiled and said, "Mommy, it is fun. Can
+
+Step: 16 - Once upon a time, a little girl named Lily went to the park with her mom and saw some animals in a tree. She wanted one of the leaf, but she didn't know what to do. 
+
+Lily wanted a tool where her mom gave the park to come and get some flowers. She started suddenly would read of
+
+Step: 32 - Once upon a time, a little girl named Lily went to the park. She saw some fruit and had to play with it at first, but Lily said no. 
+The baby taught her a bossy onion and how to eat flowers, but she said "I'm here for you. Now I need to share!" 
+
+
+
+  2550   2.7618    1.1036   -0.219  56.1656   0.0208   0.890   112.8s
+  2600   2.7482    0.9954    0.149  56.7867   0.0207   0.890   110.8s
+  2650   2.7339    1.3490   -0.287  56.2622   0.0232   0.895    96.5s
+  2700   2.7215    1.0530   -1.117  56.5144   0.0205   0.890   103.7s
+  2750   2.7089    1.0912    0.419  57.1175   0.0210   0.893   107.1s
+  2800   2.6919    1.3397   -0.316  56.5323   0.0231   0.897    95.7s
+  2850   2.6770    1.0210   -0.243  57.0583   0.0207   0.885   108.8s
+  2900   2.6657    0.9783   -0.335  56.9001   0.0200   0.882   110.9s
+  2950   2.6645    1.0126   -0.636  56.8100   0.0203   0.881   108.7s
+  3000   2.6561    0.9677   -0.110  56.9453   0.0199   0.879   112.4s
+
+--- Generation at step 3000 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park with her mommy. "Lily, what are you doing?" Lily asked her mommy and said: "Yes, we can have any more crayons with the dinner to be friends!"
+
+Lily wanted her mommy and said, "OK,"
+
+Step: 8  - Once upon a time, a little girl named Lily went to the park with her mommy. They played in the snow and ran around their house to kick on a adventure, they found. The big day was the snow and cold in all of a while, they decided to take some razor.
+When playing, they saw many hole in
+
+Step: 16 - Once upon a time, a little girl named Lily went to the river and bought cookies. She had lots of friends, who loved playing in her backyard with them. One day, Lily's friend Tom came to help and said they needed the steak.
+
+"Can we have some of?" Lily asked, holding out there and said "
+
+Step: 32 - Once upon a time, a little girl named Lily loved to play in the woods with her friends. One day, she went outside and saw a big tree. It was the wind on it for Lily's name, but she wanted to watch a hole in the ground.
+
+"Hello there!" said Lily with it, but couldn't
+
+  3050   2.6435    0.9437   -0.677  56.7376   0.0200   0.882   119.6s
+  3100   2.6487    0.9999    0.076  56.3674   0.0209   0.888   104.4s
+  3150   2.6398    1.0567   -0.045  56.7778   0.0209   0.880   107.3s
+  3200   2.5985    1.0611   -1.338  56.7059   0.0209   0.881   106.6s
+  3250   2.6270    0.9351    0.083  56.7622   0.0199   0.876   107.6s
+  3300   2.5918    1.0706   -0.304  56.9028   0.0212   0.883   105.5s
+  3350   2.6112    0.8647   -0.185  56.6286   0.0196   0.871   114.2s
+  3400   2.5863    0.9336   -0.620  56.4893   0.0202   0.881   108.8s
+  3450   2.5900    1.0257   -0.009  56.3236   0.0208   0.875   108.5s
+  3500   2.5647    0.9905   -0.129  56.4348   0.0202   0.871   111.5s
+
+--- Generation at step 3500 ---
+Step: 4  - Once upon a time, a little girl named Mia was playing in the garden. She found her big fish with lots of toys and a kite on the ground. She thought it was funny to make her friends see what had happened, but she didn't want it.
+
+Her mom asked her to go near the sea and he was
+
+Step: 8  - Once upon a time, a little girl was walking along the river. She saw many birds were fearful and red to talk like a lights different hand. The little girl was sad because she had her own toys on the river. She wanted to go home, but it was too small for her friend Jack came along.
+
+Jack got angry
+
+Step: 16 - Once upon a time, a little girl named Lily went to the park with her mommy. They saw many animals on it, and they were walking under a big tree. Lily was curious because her mommy came over and saw the animals who were cone.
+
+"Mommy, look at me!" Lily shouted to her mommy
+
+Step: 32 - Once upon a time, a little girl wanted to find new things. So she decided it was very interesting and saw a big kitchen in the garden with water. 
+She ran up to her house and climbed until it broke into the fridge. After an idea, she went to find some chocolate inside her house for a moment. 
+
+
+  3550   2.5831    0.8978   -0.798  56.6704   0.0197   0.876   119.5s
+  3600   2.5371    1.1538   -0.412  56.5929   0.0221   0.881   103.0s
+  3650   2.5623    1.0148   -0.436  56.3223   0.0208   0.874   108.6s
+  3700   2.5293    0.8910   -0.473  56.5512   0.0199   0.873   111.3s
+  3750   2.5141    1.0573   -0.425  56.2146   0.0215   0.881   105.0s
+  3800   2.5186    0.9237   -0.776  56.5837   0.0205   0.879   108.7s
+  3850   2.5006    0.8924    0.740  57.0832   0.0198   0.873   112.4s
+  3900   2.5076    1.1231   -0.796  56.2662   0.0222   0.879   101.8s
+  3950   2.4932    0.9762   -0.854  56.5122   0.0209   0.876   107.5s
+  4000   2.4723    0.9946    0.275  56.7398   0.0211   0.875   106.9s
+
+--- Generation at step 4000 ---
+Step: 4  - Once upon a time, a little girl named Lily was so excited because she missed her friends and play with her toys. One day, Lily found a huge ball that she was talking and decided to wear it. Her friends tried the best place, but they couldn't jump over their look up.
+
+Lily picked out the door and
+
+Step: 8  - Once upon a time, a little girl named Lily was walking in the park with her family. She asked her mom to clean up and away, but they wouldn't spoil any toys.
+
+Lily didnâ€™t want to clean up her favorite toys, but she also missed the fight. She loved it very much and kept
+
+Step: 16 - Once upon a time, a little girl named Lily wanted to go for an adventure. She picked up the avocado and put it in a basket. 
+
+Lily looked around for the avocado but couldn't see who was busy talking. She tried to stay in the crib, but her mom had an idea. 
+
+Lily
+
+Step: 32 - Once upon a time, a little girl named Lily was playing in her room. She couldn't believe how blue it wasnâ€™t go to bed and find something new.
+
+Lily's mom took her home with a big bag and showed it to Lily. But when she got there, the paper started for her mom's
+
+  4050   2.4641    1.2858   -0.968  56.4570   0.0236   0.884   106.5s
+  4100   2.4538    1.0554    0.066  56.6358   0.0220   0.881   106.2s
+  4150   2.4603    0.9959   -1.042  56.5589   0.0212   0.871   106.5s
+  4200   2.4721    0.7928   -0.632  56.6333   0.0194   0.870   115.0s
+  4250   2.4566    1.0139   -0.025  56.0779   0.0214   0.876   107.4s
+  4300   2.4213    1.1619    0.092  56.2711   0.0224   0.872   103.9s
+  4350   2.4282    0.8555   -0.518  56.4247   0.0199   0.869   112.7s
+  4400   2.4279    1.0369   -0.386  55.9129   0.0218   0.872   102.9s
+  4450   2.4293    1.1512   -0.249  56.0172   0.0226   0.876   101.1s
+  4500   2.4147    1.0169   -0.782  56.6336   0.0212   0.872   105.5s
+
+--- Generation at step 4500 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park with her mom. They saw some flowers, rocks and off they went. Lily was so happy to find something special - it seemed amazing. She wanted to play with them, but she was too small and decided that her mommy looked very deep. 
+
+But
+
+Step: 8  - Once upon a time, a little girl named Lily was very excited to go outside and play. One day, she went for a walk with her mommy had to explore the park. She was feeling excited and said, "Mommy, what is that? Can I go to the park?" Her mommy said, "Yes we get
+
+Step: 16 - Once upon a time, a little girl named Lily went to the park with her mom. She saw pretty flowers and yummy strawberries on it, and she was very happy.
+
+"Mommy!" Lily said excitedly, "Why is this?" 
+Her mom smiled and gave her a hug. Lily was so happy to have
+
+Step: 32 - Once upon a time, a little girl named Lily wanted to learn. She saw all sorts of blocks on the floor and gave her a glass for dinner. Her mommy said, "Let's go to the shop and buy it for dinner. Let's go!" 
+So, Lily said she went to the shop and got ready for
+
+  4550   2.4305    1.0138   -0.406  55.9627   0.0217   0.872   111.3s
+  4600   2.4096    1.0952   -0.453  56.4265   0.0222   0.870   103.6s
+  4650   2.3874    1.1002   -0.428  56.4141   0.0223   0.866   107.3s
+  4700   2.3960    0.9436   -0.609  56.1688   0.0212   0.872   102.0s
+  4750   2.3733    1.0539   -0.026  55.9180   0.0219   0.869   104.5s
+  4800   2.3925    0.9261   -0.266  55.8186   0.0206   0.861   109.3s
+  4850   2.4063    1.0051   -0.247  56.0759   0.0214   0.871   103.6s
+  4900   2.3636    1.0181   -0.020  56.1231   0.0215   0.867   105.5s
+  4950   2.3637    0.9156   -0.742  56.2093   0.0206   0.861   111.5s
+  5000   2.3694    1.0261    0.002  56.0148   0.0214   0.869   104.0s
+
+--- Generation at step 5000 ---
+Step: 4  - Once upon a time, a little girl named Lily went outside to play. She saw her grandma and she looked very curious. Her friend, Timmy, didn't have any toys to listen for them. 
+When they got there, Lily saw a little boy walking by the park. Timmy had never seen his toy like Lily before
+
+Step: 8  - Once upon a time, a little girl named Lily was playing in the park. She saw her friend Tommy on a big slide and wanted to go first," said Lily. "Can we go on the swing?"
+
+Tom replied, "Yes, please!" So they started to climb up the slide and down. When it was time for
+
+Step: 16 - Once upon a time, a little girl named Lily went for a walk in the woods. It was full of birds and clothes, two children, but they didn't have any more time. Lily asked her mom for help to drink and enjoy the pain together, but she was getting wet. 
+So they went to a big sheet of
+
+Step: 32 - Once upon a time, a little girl named Lily went to the park with her mom. She saw big kids playing in the garden and ran to it too hard, but she couldn't take her and there was nothing now. 
+Suddenly, Lily's mommy came into the park and saw her crying. "What are you doing?"
+
+  5050   2.3896    0.9620   -0.592  56.3451   0.0209   0.866   117.4s
+  5100   2.3456    1.1635   -0.404  55.5532   0.0228   0.868    95.3s
+  5150   2.3739    1.0009   -0.436  55.7249   0.0214   0.860   107.8s
+  5200   2.3559    0.9753   -0.503  55.4822   0.0211   0.862   107.2s
+  5250   2.3254    1.0849   -0.369  55.7162   0.0221   0.862   104.6s
+  5300   2.3510    0.8464    0.136  55.7538   0.0201   0.861   110.7s
+  5350   2.3215    0.8449   -0.316  56.1311   0.0197   0.850   117.4s
+  5400   2.3382    1.0876   -0.370  55.4000   0.0224   0.866    98.4s
+  5450   2.3506    0.9366   -0.248  55.9140   0.0210   0.861   109.1s
+  5500   2.3123    0.9331   -0.471  55.7712   0.0208   0.868   104.5s
+
+--- Generation at step 5500 ---
+Step: 4  - Once upon a time, a little girl named Lily was playing in her room. She loved to show off the floor and she ate them all around in it.
+
+One day, Lily's mom asked her to go outside and play in the park. "I'm making my closet," she said, running to her room and got ready
+
+Step: 8  - Once upon a time, a little girl named Lily went to the park with her mom. It was very dirty, but she still loved to observe it into a pirate pizza. The smooth little girl was very pretty and her mom got home with a big smile on it.
+
+After dinner, Lily's mom and dad took a bite of
+
+Step: 16 - Once upon a time, a little girl named Lily was very stubborn. She loved going outside and explore the world around her neck. One day, she saw a very scary onion in front of her window and flew over to see the noise.
+
+"Wow, what is this spinning!" Lily cried. "A top of the onion?"
+
+Step: 32 - Once upon a time, a little girl named Lily went to the market with her mom. She saw many things that she had ever seen and a lion who loved to perform them. It felt like it was very big, I love she had ever seen before.
+
+Suddenly, Lily felt a big mouth on her hand and she wanted to
+
+  5550   2.3203    1.0091   -0.298  56.0025   0.0212   0.860   117.6s
+  5600   2.3209    1.0426   -0.647  55.9861   0.0217   0.863   105.4s
+  5650   2.3388    1.0275   -0.531  55.6978   0.0218   0.866   100.8s
+  5700   2.3203    1.0580    0.116  55.6420   0.0220   0.859   104.4s
+  5750   2.3077    0.9336   -0.449  55.7556   0.0209   0.858   107.7s
+  5800   2.3146    1.1307   -0.937  55.7487   0.0223   0.862   105.7s
+  5850   2.2930    1.2716   -0.466  55.4287   0.0237   0.864    95.7s
+  5900   2.2853    1.0001    0.449  55.7669   0.0215   0.860   106.1s
+  5950   2.2602    0.9567   -0.949  56.0314   0.0207   0.855   110.6s
+  6000   2.2749    1.0508    0.298  55.8757   0.0217   0.860   103.7s
+
+--- Generation at step 6000 ---
+Step: 4  - Once upon a time, a little girl was playing in her garden. She loved to pick flowers around the field, but then she saw something very shiny.
+ 
+The little girl walked over to her room and said, "Come here!" So she started to pick it up. She threw the rock and danced around until finally, she
+
+Step: 8  - Once upon a time, a little girl named Lily was very obedient. She loved to wander around her house, where she went about healthy things and couldn't wait for many adventures.
+
+One day, Lily was playing with her dolls when she noticed something new on the road. It was a broken car filled with trees and animals, and
+
+Step: 16 - Once upon a time, a little girl named Lily was playing with her ball. She saw that the pretty path had ever seen and sailing down a tree. Suddenly, she heard her mum calling the magic path to make it go faster and again.
+
+Lily opened her eyes, inside was a big red ball that she had never seen
+
+Step: 32 - Once upon a time, a little girl was walking in the park. Suddenly she noticed something strange on the ground. She bent down and saw a newspaperbled out of blue feathers shining, so the little girl was growing closer. She twirled around and then had a problem following her shield. It was so much fun to explore the ground.
+
+  6050   2.2764    1.0844   -0.602  55.1726   0.0221   0.858   107.3s
+  6100   2.2573    1.0275   -0.592  55.3882   0.0215   0.860   104.5s
+  6150   2.2510    0.9319    0.680  55.8337   0.0206   0.854   107.5s
+  6200   2.2852    0.9483   -0.236  55.3142   0.0208   0.855   105.7s
+  6250   2.2619    0.8593   -1.017  55.8699   0.0200   0.855   112.2s
+  6300   2.2898    0.9557   -0.502  55.1669   0.0209   0.856   103.1s
+  6350   2.2579    1.0024   -0.243  55.8149   0.0212   0.854   105.4s
+  6400   2.2433    0.9001    0.193  55.8431   0.0203   0.849   108.9s
+  6450   2.2540    0.9221   -0.912  55.9480   0.0203   0.852   108.3s
+  6500   2.2453    0.9337   -0.572  55.6432   0.0204   0.853   107.2s
+
+--- Generation at step 6500 ---
+Step: 4  - Once upon a time, a little girl named Lily was walking in the forest with her mommy and daddy. They were sitting on a nearby rock when they saw an old man together in the bushes.
+
+Lily wanted to help her mommy, so she asked Lily if they could. Her daddy said yes and gave her a big
+
+Step: 8  - Once upon a time, a little girl named Lily went to the park with her mom. They saw many flowers, flowers and trees. Lily liked the flowers so much that her mom always said it would be very good.
+
+On the way, Lily saw a little girl who was only three years old. The same person said, "
+
+Step: 16 - Once upon a time, a little girl named Lily was very obedient. She always had many toys and papers. One day, she wanted to make a cake with her friends when they bought some eggs. But mom said no because it was good for her favorite cake. So, Lily went to the kitchen and opened it. Inside was a big
+
+Step: 32 - Once upon a time, a little girl named Lily was walking in the woods with her friends. She saw some pretty flowers and wanted to eat them all together too, so she asked her friends if they could borrow some money. 
+"Sure, honey," Lily said happily. "I will meet you and I am they are delicious."
+
+  6550   2.2417    0.9238   -0.614  55.7190   0.0205   0.851   117.2s
+  6600   2.2277    0.8599    1.128  55.9653   0.0198   0.847   113.8s
+  6650   2.2436    0.8948   -0.755  55.3836   0.0202   0.853   110.6s
+  6700   2.2367    1.0125   -0.804  55.2623   0.0212   0.853   104.8s
+  6750   2.2283    0.9303   -0.201  55.2300   0.0204   0.852   106.6s
+  6800   2.2270    0.8957   -0.524  55.5144   0.0203   0.851   109.6s
+  6850   2.2085    1.1123   -0.179  55.6356   0.0220   0.858    98.3s
+  6900   2.2122    0.8365   -0.253  55.6814   0.0195   0.849   111.0s
+  6950   2.2217    0.9623   -0.210  55.2197   0.0208   0.849   104.5s
+  7000   2.2172    0.9009   -0.890  55.6470   0.0203   0.851   106.0s
+
+--- Generation at step 7000 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park with her mom. They saw many ducks and matching rice. Lily was very happy to see her grandma at the park.
+
+But when they got there, Lily started to feel frustrated because she couldn't catch her. She cried and cried until they went back home.
+
+Step: 8  - Once upon a time, a little girl was playing in the garden. She had many best toy she ever saw and drinking her around him. One day, the girl came over to visit a special good job named Sally was. She jumped around the garden, who were everywhere she went by her house and waved goodbye to Sally. She twirled
+
+Step: 16 - Once upon a time, a little girl was walking in the woods. She saw a cloud of light and she knew it must have grown all the time. She ran over to look for what could be inside it, but she was so happy.
+
+She walked into the woods and the cloud rolled around her neck, jumping until she reached
+
+Step: 32 - Once upon a time, a little girl was walking in the garden. She saw something incredible that made her very excited to take a look at it when she spotted an orange cloud in the air. It was like a little angel living inside and she began to eat it all around.
+
+The girl was so excited, but she kept going
+
+  7050   2.2091    1.0109    0.312  55.6662   0.0212   0.846   113.2s
+  7100   2.2244    0.9485   -0.764  55.6607   0.0207   0.845   109.0s
+  7150   2.1950    1.0092   -0.579  55.3120   0.0213   0.851   101.4s
+  7200   2.1943    0.9681   -0.099  55.4289   0.0209   0.849   105.2s
+  7250   2.1816    0.8330    0.076  55.5908   0.0195   0.840   112.7s
+  7300   2.1999    0.8233   -0.060  55.6806   0.0197   0.843   112.8s
+  7350   2.1807    1.0656   -1.153  55.6735   0.0214   0.850   104.1s
+  7400   2.1817    1.0435   -0.313  55.4574   0.0214   0.852    98.2s
+  7450   2.2015    1.0548    0.224  55.0128   0.0216   0.851   102.6s
+  7500   2.1746    1.0115   -0.326  55.0407   0.0212   0.851   100.3s
+
+--- Generation at step 7500 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park with her mom. They saw many other kids playing on a big tree and had a lot of fun. Lily saw her friend, Timmy at the park and said hello to them with his family.
+
+As they were leaving the other kids who couldn't decide which
+
+Step: 8  - Once upon a time, a little girl named Lily went to the park with her mom. They liked going on sounds, so they came home to enjoy the ice-cream. Lily saw a big rock and she wanted it, but her mom told her not to touch the ice.
+
+Suddenly, Lily's little brother came and asked her
+
+Step: 16 - Once upon a time, a little girl named Lily went to the park with her mom. They saw many children playing together in a big yard and wanted to join them. But mom said she didn't have enough money, but Lily didn't want to play with her.
+
+So they searched and searched high, but it seemed nice to
+
+Step: 32 - Once upon a time, a little girl named Lily went on an adventure. She loved to play outside and run around with her friends. As they went, Lily saw a big hill near the path and wanted to climb. She climbed up on the top of a hill, but she could not reach it. She was too tired and couldn't
+
+  7550   2.1948    0.9904   -0.789  55.2486   0.0211   0.844   113.7s
+  7600   2.1697    0.8878   -0.193  55.1638   0.0201   0.844   108.6s
+  7650   2.1910    0.9016    0.056  55.4388   0.0202   0.846   108.5s
+  7700   2.1734    1.0052   -0.780  55.0861   0.0210   0.849   103.3s
+  7750   2.1374    0.8942    0.082  55.8567   0.0200   0.847   109.7s
+  7800   2.1754    0.9549   -0.427  55.1881   0.0207   0.845   109.5s
+  7850   2.1340    1.1817   -0.470  55.2102   0.0226   0.850    96.7s
+  7900   2.1578    0.8985   -0.359  55.4920   0.0201   0.844   107.6s
+  7950   2.1222    0.9878   -0.130  55.3724   0.0210   0.852   100.5s
+  8000   2.1555    1.0904   -0.423  55.4322   0.0219   0.848   101.8s
+
+--- Generation at step 8000 ---
+Step: 4  - Once upon a time, a little girl named Lily went on an adventure. She saw an enormous path with lots of birds that were very pretty and big, the little girl wanted to play with it. But her mom told Lily not to worry because the path was a secret, but it made her very sad.
+
+Lily didn't
+
+Step: 8  - Once upon a time, a little girl named Lily went to the store with her mom and dad. They saw a big garden of fruit that looked very attractive as they walked up to the sky and saw a man with many petals. Lily asked her mom if they could buy them, but she was scared of the vegetables.
+
+L
+
+Step: 16 - Once upon a time, a little girl named Lucy was playing outside. She saw her friends trying to help them up so she asked if they could join in the fun. Lucy said yes, but her friends agreed that to keep too much and she started to load a cool costume. 
+
+Lucy was getting too weak, but her
+
+Step: 32 - Once upon a time, a little girl named Lily went to the park with her mom. While they were walking, it started to rain. Lily was amazed by how much she could go outside and play with her friends in the rain. 
+
+Suddenly, she saw a green frog crawling on itâ€™s nest. She said
+
+  8050   2.1682    0.9489   -0.026  55.7672   0.0206   0.847   115.1s
+  8100   2.1455    1.0133   -0.318  55.7169   0.0209   0.844   107.4s
+  8150   2.1363    0.9547   -0.310  55.6232   0.0204   0.846   106.7s
+  8200   2.1545    1.0669   -0.121  55.2422   0.0214   0.845   103.3s
+  8250   2.1339    1.0300   -0.754  55.3466   0.0213   0.840   106.0s
+  8300   2.1477    0.9776    0.359  54.9913   0.0209   0.844   103.4s
+  8350   2.1592    0.8764   -0.766  55.5949   0.0196   0.836   117.7s
+  8400   2.1407    1.0377   -0.458  55.2469   0.0214   0.847   100.1s
+  8450   2.1320    1.0153   -0.266  55.2438   0.0212   0.841   104.8s
+  8500   2.1163    1.0058   -0.157  55.2810   0.0210   0.843   107.0s
+
+--- Generation at step 8500 ---
+Step: 4  - Once upon a time, a little girl named Lucy wanted to fly through the sky. So she asked her mommy and daddy if they could fly high up. Lucy was excited to go around the sky and she put her favorite toy at a airport.
+
+On the way to the airport, Lucy went outside and saw something very exciting -
+
+Step: 8  - Once upon a time, a little girl named Lily went to the park. She saw her friend Tommy and said, "Hi Timmy, it's a real car. Do you want to go with me?" 
+
+Timmy replied, "Yes please!" They ran to the park and climbed on a branch. Lily felt happy that
+
+Step: 16 - Once upon a time, a little girl named Amy was walking in the park. She saw something that made her very happy and wanted to pick it up to eat. She decided to gather the flame in a tree and do something very important for her friend. 
+Suddenly, she heard a loud noise coming from behind the tree and saw something
+
+Step: 32 - Once upon a time, a little girl called Amy went out for dinner. She was feeling hungry and wanted to eat cheese, but her parents had only tasted yummy. 
+The two of them went together in the kitchen and saw lots of yummy bananas. Amy wanted to eat one right away, so she asked them why they were
+
+  8550   2.1476    1.0712   -0.655  54.9532   0.0215   0.844   112.7s
+  8600   2.1047    0.9377   -0.257  55.6657   0.0202   0.843   104.6s
+  8650   2.1420    0.8753    0.445  55.5815   0.0197   0.841   110.9s
+  8700   2.1252    0.9579   -0.991  55.5598   0.0202   0.836   111.4s
+  8750   2.1221    0.9009   -0.032  55.3011   0.0199   0.840   104.8s
+  8800   2.1130    0.9724   -0.813  55.1712   0.0205   0.843   104.8s
+  8850   2.1130    1.0682   -0.052  55.3991   0.0213   0.844   100.2s
+  8900   2.0919    0.8898    0.503  55.6960   0.0198   0.837   111.3s
+  8950   2.1150    1.1331   -1.102  54.9538   0.0221   0.844    94.8s
+  9000   2.1324    1.0069    0.058  55.4595   0.0209   0.838   105.3s
+
+--- Generation at step 9000 ---
+Step: 4  - Once upon a time, a little girl named Amy was feeling sick. She went to her friend's house and saw a big ice cream cone on the ground. The ice cream was very expensive and had lots of food inside. 
+
+Amy's friend, a wise old man named Tom, saw the ice cream cone and said "I
+
+Step: 8  - Once upon a time, a little girl named Mia went to the park. She saw many flowers and children playing together in the park with her friends. Mia's mom said, "Let's climb on a big tree." Mia was very excited.
+
+They walked to the tree and saw a little bird on it. Mia wanted to pick
+
+Step: 16 - Once upon a time, a little girl named Lily went to the beach with her family. They had a big shell that was very modern and shiny. Lily loved to watch it go by the waves, but her mom said they didn't have any help.
+
+At the beach, Lily saw a boy walking on a big rock and asked
+
+Step: 32 - Once upon a time, a little girl named Lily went to the park with her mom. They played on it all day long, but Lily's mom told her that the park was available. They were having so much fun together and eating cake. 
+
+But then, Lily's little brother wanted to borrow his big brother. He said
+
+  9050   2.0839    0.9728   -0.520  55.3410   0.0206   0.837   113.7s
+  9100   2.1081    0.9886    0.326  55.7601   0.0208   0.835   111.4s
+  9150   2.0634    1.0631   -0.998  55.3742   0.0213   0.844    98.5s
+  9200   2.0885    1.0420    0.103  55.6139   0.0211   0.844    98.5s
+  9250   2.0912    1.1075   -0.813  55.1186   0.0219   0.843    99.8s
+  9300   2.0625    1.0080    0.330  55.7679   0.0207   0.841   106.0s
+  9350   2.0893    0.9499   -0.748  55.4506   0.0204   0.833   111.8s
+  9400   2.0970    1.0073    0.061  55.4870   0.0207   0.836   108.0s
+  9450   2.0960    1.0802   -0.520  55.4776   0.0215   0.836   104.4s
+  9500   2.1023    0.9267    0.200  55.6266   0.0202   0.830   114.6s
+
+--- Generation at step 9500 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park with her mom. They saw lots of other kids, and Lily wanted to play a game for her.
+
+Lily's mom was very smart and wanted to play too. Lily asked her, "Can I join you?" Her mom said, "Yes, let
+
+Step: 8  - Once upon a time, a little girl named Lily went to the market with her mommy. They had their backyard they found a big, shiny gold coin that looked very pretty. Lily was so happy to see her friend and showed it to Grandpa, who were very excited. 
+
+Suddenly, the gold coin started to blow harder
+
+Step: 16 - Once upon a time, a little girl named Daisy was only three years old. She loved to walk in the park one day with her mommy and daddy around.
+
+One night, Daisy found a shiny banana on the ground and decided to take it for her. She was so excited she picked up a banana, but then Daisy ran
+
+Step: 32 - Once upon a time, a little girl named Lily went to the park. She saw her friend Timmy, playing on a bench. They walked to get some food from the park and then used their pockets to make a big mess. 
+
+Lily said, "Tommy, your dolls are going to eat the food. What
+
+  9550   2.0905    0.8517   -0.322  55.5675   0.0194   0.829   123.9s
+  9600   2.0747    0.9618   -0.405  55.1835   0.0204   0.836   107.4s
+  9650   2.0614    0.9853   -0.320  55.3329   0.0205   0.837   106.7s
+  9700   2.0633    0.8137   -0.425  55.3677   0.0190   0.834   114.4s
+  9750   2.0822    0.9931   -0.355  55.3418   0.0207   0.845   100.3s
+  9800   2.0559    1.0724   -0.340  55.5206   0.0211   0.844   100.7s
+  9850   2.0488    0.9829    0.892  55.7192   0.0203   0.835   110.1s
+  9900   2.0520    1.0571   -0.974  55.5178   0.0213   0.838   101.3s
+  9950   2.0700    1.0553    0.016  55.6168   0.0212   0.840   104.5s
+ 10000   2.0563    0.9994   -0.543  55.4259   0.0206   0.836   107.7s
+
+--- Generation at step 10000 ---
+Step: 4  - Once upon a time, a little girl named Mia was walking through the woods. She saw something in the distance and she went closer to have a better look.
+
+"Hello!" Mia shouted out with excitement as she picked it up and showed her the little girl. "Do you want to come with me?"
+The little girl looked
+
+Step: 8  - Once upon a time, a little girl named Lily was feeling very sleepy. She missed her mom and dad when they got home, Lily was feeling very sleepy. She tried to pull her arms out of the corner, but it was too hot. 
+
+Lily's mom got so angry that her dad had stopped and said, "
+
+Step: 16 - Once upon a time, a little girl named Lily went to the park with her mommy. They saw a big green bench that was very high up in the sky and had a hole. Lily's mommy told her to follow it because they could get the bench down. 
+
+When they got closer, Lily saw a huge hill
+
+Step: 32 - Once upon a time, a little girl named Lily was very hungry. She went to the kitchen and saw that her fridge had no when she was hungry. She ate a little bit of food and then went to the kitchen to eat her dinner. 
+
+When she got there, she saw a little boy crying and he wanted to follow
+
+ 10050   2.0720    1.0868   -0.321  55.3996   0.0215   0.838   111.3s
+ 10100   2.0770    0.9435   -0.406  55.4796   0.0200   0.833   107.3s
+ 10150   2.0728    0.9312    0.544  55.5748   0.0200   0.836   108.8s
+ 10200   2.0692    0.9482   -0.733  55.7524   0.0199   0.834   109.2s
+ 10250   2.0660    0.9207    0.159  55.5200   0.0200   0.835   108.9s
+ 10300   2.0441    0.9257   -0.380  56.0865   0.0197   0.841   107.5s
+ 10350   2.0421    1.0297   -0.569  55.5289   0.0206   0.834   108.9s
+ 10400   2.0439    0.9109   -0.835  55.8199   0.0196   0.835   111.1s
+ 10450   2.0532    1.0321   -0.071  55.4163   0.0208   0.838   102.8s
+ 10500   2.0550    0.9592    0.011  55.6267   0.0201   0.835   106.8s
+
+--- Generation at step 10500 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the store with her mom. They saw lots of things there were books on a big shelf in the store and even some toys. Lily's mom said, "What a success? Is it is chocolate?"
+
+Lily: "This looks yummy. But be careful,
+
+Step: 8  - Once upon a time, a little girl named Lily was walking in the forest. She saw her mommy sitting on a bench that had fallen through it to make their way up in. "Mommy, look at my home?" she asked.
+
+Her mommy said "Yes, that's a gift from the ice cream."
+
+
+Step: 16 - Once upon a time, a little girl named Lily went to the park with her mom. She saw some other kids playing and laughing a lot of fun, but then they heard their mom calling her for dinner.
+
+"Mommy, can we go to the park?" Lily asked excitedly.
+"Sure!" her mom said,
+
+Step: 32 - Once upon a time, a little girl named Lily had an exam. It was her favorite place to be in the end of it. One day, Lily wanted a little girl who loved her exam on the problem. She asked her mommy, "What kind of exam do you want to be with?"
+
+Mommy replied, "
+
+ 10550   2.0494    1.0468   -1.127  55.2152   0.0209   0.837   110.1s
+ 10600   2.0432    1.0101   -0.206  55.9134   0.0205   0.834   109.0s
+ 10650   2.0347    0.9396    0.118  55.8298   0.0200   0.836   107.8s
+ 10700   2.0562    1.0596   -0.495  55.0420   0.0211   0.840    99.0s
+ 10750   2.0536    0.9345   -0.359  55.7674   0.0196   0.828   113.7s
+ 10800   2.0387    0.9640    0.538  55.7758   0.0200   0.831   109.3s
+ 10850   2.0171    0.9436   -0.773  55.8543   0.0197   0.834   109.5s
+ 10900   2.0236    1.0792   -0.954  55.5789   0.0211   0.841    98.9s
+ 10950   2.0451    1.0068    0.272  55.6099   0.0204   0.839   101.7s
+ 11000   2.0496    0.9751   -0.495  55.6276   0.0201   0.835   108.0s
+
+--- Generation at step 11000 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park. She saw many kids in the pond, like ducks and fish around her house. Suddenly, a big green frog hopped up to them and said hello back.
+
+"Hello, little girl," the frog replied as Lily became good friends. She thanked her friend for
+
+Step: 8  - Once upon a time, a little girl named Lily was walking down the street. She saw many things in her tracks, like flowers and cows with beautiful lights on it. Suddenly she heard a voice calling her name.
+
+"Hey Lily, what are you doing?" asked the voice as her mommy.
+"I'm going to
+
+Step: 16 - Once upon a time, a little girl named Amy went for a walk in the park with her mom. They saw many trees and flowers, birds were colorful or pretty. Amy loved to listen to the fun places she saw in its beauty.
+
+In the park, they heard a loud noise from inside their house. Amy was scared and
+
+Step: 32 - Once upon a time, a little girl named Lily went to visit her grandma. They saw many things like animals, plants and birds. Lily loved to play games on the grass with her mommy.
+
+"Can I join in, Mommy?" Lily asked her mommy. "Yes, please!"
+
+Lily sat down
+
+ 11050   2.0348    1.0459   -0.948  55.7323   0.0206   0.835   114.2s
+ 11100   2.0251    1.0596   -0.265  55.7345   0.0208   0.838   101.9s
+ 11150   2.0455    1.0548   -0.332  55.4765   0.0208   0.836    99.5s
+ 11200   2.0219    1.0553    0.047  55.7368   0.0205   0.836   105.9s
+ 11250   2.0511    1.0215    0.517  55.6226   0.0207   0.836   102.3s
+ 11300   2.0076    0.9912   -0.396  55.9328   0.0201   0.831   107.2s
+ 11350   2.0157    1.0300   -0.341  55.5232   0.0207   0.833   102.3s
+ 11400   2.0349    0.9968   -0.177  55.5900   0.0201   0.831   110.1s
+ 11450   1.9939    1.0946   -0.160  55.9729   0.0208   0.837   102.2s
+ 11500   2.0162    1.0122   -0.729  55.7726   0.0203   0.829   108.6s
+
+--- Generation at step 11500 ---
+Step: 4  - Once upon a time, a little girl named Lily went for an adventure in the woods. She saw many interesting things to see and see around her, laughing in circles along. Lily was so happy that she had such a great time until she saw an adventure.
+
+She stopped and looked around to look at the flowers until she found a
+
+Step: 8  - Once upon a time, a little girl named Lily went to the market with her mommy. They bought cookies and juice for breakfast every day, but Lily's favorite thing to wear. One of the cookie was empty and dark, so Lily went outside to play with her friend, Sarah.
+
+As they were playing in the market of
+
+Step: 16 - Once upon a time, a little girl named Lily was playing with her toys. She had many dolls and books that she liked to play around. One day, Lily's mom asked her if they could go on a picnic with juice. But Lily didn't want to, so she started feeling sad because her mom made her a mistake. 
+
+Step: 32 - Once upon a time, a little girl named Lily went for a drive with her mommy. They saw many different kinds of animals like lions, tigers, and even a big bear. Lily was very good at making fun things with her friends.
+
+While they were playing, Lily saw a big dog running towards them. The dog was
+
+ 11550   2.0040    1.0204   -0.182  55.9196   0.0203   0.834   110.2s
+ 11600   2.0037    1.0350   -0.271  55.9114   0.0205   0.833   104.7s
+ 11650   1.9923    1.1341   -0.735  55.7812   0.0211   0.835   101.7s
+ 11700   1.9954    0.9998    0.547  56.0146   0.0201   0.828   110.0s
+ 11750   2.0247    0.9764   -0.650  55.4927   0.0198   0.831   108.5s
+ 11800   2.0160    1.0108   -0.633  55.5912   0.0201   0.835   104.6s
+ 11850   1.9830    0.9307    0.689  56.1959   0.0192   0.828   114.0s
+ 11900   1.9930    0.9350   -0.637  55.9670   0.0194   0.828   111.8s
+ 11950   2.0129    1.0035   -0.937  55.6125   0.0200   0.830   106.9s
+ 12000   1.9971    0.9798   -0.589  55.6165   0.0198   0.828   108.2s
+
+--- Generation at step 12000 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park with her mommy. She saw a big dog and scared all day long. "Mommy, look at that dog!" she said to her mommy: "Let's catch it and run away."
+
+Lily was very excited to hear her mommy's
+
+Step: 8  - Once upon a time, a little girl named Lily was sitting on a chair when she saw the water all over her. She thought it would be fun to jump in, so she decided to go outside and play. 
+
+As Lily played in the water, she saw a big frog flying around. It was very small and had bright
+
+Step: 16 - Once upon a time, a little girl was walking in the woods. She noticed two birds chirping and running around her, enjoying a magical bird. She started to jump over it with joy and clap her hands in excitement, then she heard a loud chirping. She was so scared that she started to cry. Suddenly,
+
+Step: 32 - Once upon a time, a little girl named Lily went to the park with her mom. She saw many things there and she wanted to go on it so badly.
+
+As they were walking, Lily saw a little girl who was sad and ashamed. She said she lost her favorite toy, but it was broken. The girl asked if
+
+ 12050   1.9992    1.0165   -0.433  55.7413   0.0201   0.829   116.0s
+ 12100   1.9929    1.0547    0.195  55.5390   0.0207   0.834   101.2s
+ 12150   1.9830    0.9928   -0.843  55.6390   0.0200   0.830   106.6s
+ 12200   2.0135    0.9842    0.183  55.6969   0.0200   0.827   108.5s
+ 12250   2.0159    1.0416   -0.447  55.6318   0.0205   0.831   103.4s
+ 12300   1.9769    1.0665    0.003  55.7311   0.0205   0.835   112.6s
+ 12350   1.9919    0.9382   -0.097  56.0365   0.0195   0.826   120.9s
+ 12400   1.9980    1.0063   -0.290  55.3865   0.0201   0.834   106.1s
+ 12450   1.9969    1.1185   -0.217  55.8482   0.0208   0.838   101.1s
+ 12500   1.9873    0.9694   -0.317  56.2557   0.0195   0.824   115.1s
+
+--- Generation at step 12500 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park with her mommy. They saw many flowers and birds, but they were shy because she wanted to touch them. Lily's mommy said, "No, we can't push it." 
+
+Lily didn't understand why the flowers and she started to pull
+
+Step: 8  - Once upon a time, a little girl named Lily went to the park with her mommy. They brought some cheese in a big field and sat on it to drink water. Lily's mommy said, "Lily, we need a snack to drink from the garden." Lily was happy and said goodbye to her mommy.
+
+
+
+Step: 16 - Once upon a time, a little girl named Lily went to the park with her mom. They brought a big bag of food and said, "Mommy can we have some. We need to cut the food and cover them with a big spoon." Lily didn't understand why.
+
+Suddenly, they saw some other kids playing with a
+
+Step: 32 - Once upon a time, a little girl went to the park with her mom. The sky was blue and it got pipe-imble for the little girl's birthday. It had a broken microphone that was carrying fire and it didn't look like the sound of dirt. The little girl was so sad that she didn't want to get into trouble
+
+ 12550   1.9810    0.9683   -0.893  55.9509   0.0198   0.828   120.0s
+ 12600   1.9895    1.1261   -0.271  55.6069   0.0211   0.834   106.3s
+ 12650   1.9905    1.0112   -0.528  55.6650   0.0202   0.829   108.8s
+ 12700   1.9753    1.0014   -0.174  56.0017   0.0199   0.835   106.5s
+ 12750   1.9988    1.0733   -0.421  55.6855   0.0206   0.834   104.3s
+ 12800   1.9464    0.9958    0.565  56.2426   0.0198   0.830   107.2s
+ 12850   1.9482    1.1135   -0.534  56.1271   0.0207   0.837   100.7s
+ 12900   1.9825    1.0674   -1.226  55.6223   0.0206   0.834   101.1s
+ 12950   1.9541    1.0300    0.361  56.5440   0.0200   0.831   109.8s
+ 13000   1.9572    1.0679    0.174  56.2400   0.0204   0.832   108.5s
+
+--- Generation at step 13000 ---
+Step: 4  - Once upon a time, a little girl called Amy. She was three years old and very excited to see the garden outside her house. As she got there, Amy saw something amazing - a giant beetle beetle sitting by the fence. It was very different and had bright colours of sprinkles on it that sparkled in the sun.
+
+
+
+Step: 8  - Once upon a time, a little girl was walking through the forest. Suddenly she heard something loud - it sounded like a bone that was coming from the forest. She stopped and looked around to see what it could be like - it had two big eyes, and the bone was so blue that she decided to take it.
+
+The little
+
+Step: 16 - Once upon a time, a little girl named Lily was playing in the park. She saw an alligator by a big tree with lots of tiny and white apples. Lily wanted to see how it worked, so she picked up the two fruit from the tree and started to quack.
+
+Suddenly, a big truck came up from the
+
+Step: 32 - Once upon a time, a little girl named Lily went to the store with her mommy. She saw lots of yummy apples, bananas and oranges. "Mommy we have some than our family?" Lily asked.
+
+"That's boring, sweetie," her mommy said with a smile. "We can have some for
+
+ 13050   1.9622    1.1079   -1.363  55.8400   0.0206   0.834   109.2s
+ 13100   1.9627    1.0779    0.245  55.9127   0.0205   0.833   104.2s
+ 13150   1.9402    1.0437   -0.809  56.3805   0.0200   0.827   110.8s
+ 13200   1.9809    1.1125   -0.065  55.9437   0.0208   0.836   101.0s
+ 13250   1.9548    1.0531   -0.334  56.4241   0.0202   0.831   106.7s
+ 13300   1.9631    1.0976   -1.063  55.8500   0.0206   0.839    99.3s
+ 13350   1.9512    1.0455    0.287  56.0488   0.0202   0.829   108.1s
+ 13400   1.9408    1.0058    0.496  56.3158   0.0198   0.826   112.2s
+ 13450   1.9374    1.0594    0.007  56.3439   0.0202   0.829   110.6s
+ 13500   1.9689    1.0869   -0.569  56.0889   0.0204   0.828   108.2s
+
+--- Generation at step 13500 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park. She saw a big pond with ducks and fish. Suddenly, she heard an idea. "Let's take a closer look!" She said to her friend, Emma the ducks.
+
+"No ones are too small," said Lily. "It's not ours."
+
+Step: 8  - Once upon a time, a little girl named Lily went to the zoo with her mommy. She saw many animals, but they were all very organized and hopping around. Lily's mommy told her to be patient, so she made a special shape of the animals.
+
+As they were leaving, Lily saw an adorable bird in a
+
+Step: 16 - Once upon a time, a little girl called Mabel was three years old and she liked to study. One day, when Mabel opened the door of her room but it was very messy.
+"Mommy, I'm so worried," she said excitedly. 
+Mabel smiled and nodded her head so she put on a
+
+Step: 32 - Once upon a time, a little girl named Amy went to the store with her mom. She wanted some candy so badly, but she didn't have much money to buy it. Amy was sad because her mom told her not to worry about going too much candy.
+
+But one day, Amy was playing with her toys when she saw
+
+ 13550   1.9667    1.0393   -0.547  56.1560   0.0201   0.825   117.5s
+ 13600   1.9493    1.0054   -0.457  56.1323   0.0198   0.825   110.4s
+ 13650   1.9613    0.9570   -0.176  56.3823   0.0194   0.825   113.8s
+ 13700   1.9301    0.9850    0.026  56.2509   0.0196   0.825   114.9s
+ 13750   1.9356    1.1896   -0.835  56.0447   0.0211   0.835    99.9s
+ 13800   1.9172    1.0557   -0.027  56.5296   0.0201   0.827   112.9s
+ 13850   1.9513    0.9662   -0.277  56.1984   0.0194   0.826   111.0s
+ 13900   1.9355    0.9607    0.595  56.8980   0.0191   0.817   122.3s
+ 13950   1.9480    1.0734   -1.407  55.9486   0.0203   0.827   106.6s
+ 14000   1.9483    1.0160   -0.434  55.9781   0.0199   0.826   110.5s
+
+--- Generation at step 14000 ---
+Step: 4  - Once upon a time, a little girl named Lily went for a walk. She saw her mommy sitting on the swing and she thought it was very exciting. She asked, "Mommy, what is that?"
+
+"It's a girl with a mop." Lily said, "I don't know. It's sitting on
+
+Step: 8  - Once upon a time, a little girl named Lily was playing with her toys. She liked to make up stories, like twigs and rocks in different places that her mom always told her to clean up. But when she got there, it started to rain and the bathroom fell down. Lily was sad because she couldn't play with her toys
+
+Step: 16 - Once upon a time, a little girl named Lily went to the park with her mom. They saw many kids playing on a bench and they started to tease them with joy. Lily's mom told her it was not too much money and they had to have a friend to play with.
+
+Lily wanted to join in and make fun
+
+Step: 32 - Once upon a time, a little girl named Lily was walking in the forest. She saw a shiny pearl on the ground and picked it up with her hand to give it a try. But then, she accidentally dropped the pearl in half and it started to shake. 
+
+Lily felt sad because she really wanted the pearl too,
+
+ 14050   1.9510    1.0264   -0.443  55.9657   0.0198   0.827   121.7s
+ 14100   1.9394    1.0622    0.110  56.0446   0.0199   0.832   105.2s
+ 14150   1.9363    0.9976    0.414  56.4374   0.0194   0.826   113.3s
+ 14200   1.9183    1.0270   -0.734  56.4916   0.0199   0.826   112.7s
+ 14250   1.9220    1.1254    0.150  56.5642   0.0205   0.830   108.6s
+ 14300   1.9224    1.1046   -0.547  56.1854   0.0203   0.826   109.9s
+ 14350   1.9298    0.9519    0.260  56.8216   0.0192   0.822   116.9s
+ 14400   1.9365    0.9993    0.054  56.3855   0.0197   0.828   109.3s
+ 14450   1.9282    1.1039   -0.725  56.2476   0.0203   0.832   101.0s
+ 14500   1.9372    1.0884   -0.641  56.1797   0.0204   0.830   104.9s
+
+--- Generation at step 14500 ---
+Step: 4  - Once upon a time, a little girl named Lily was very excited. She loved to play with her toys and have fun with them every day at school. One Wednesday, she went to the park and saw a man selling costumes in everything. She had never seen anything like it before and she was very curious about the man.
+
+But
+
+Step: 8  - Once upon a time, a little girl named Lily was feeling very hungry. She decided to go outside and play with her friends, but when it was time for bed. She went inside and got dressed in her best basket, but she didn't have any of them.
+
+Lily tried to count all day, but she still couldn
+
+Step: 16 - Once upon a time, a little girl named Lily went on an adventure with her mommy. They walked and talked about all the exciting things they did in. The wind was blowing hard, and it made them tremble with lightning branch, and everything grew bigger.
+
+After a while, they noticed something strange happening up ahead. It
+
+Step: 32 - Once upon a time, a little girl named Lily was walking in the park with her mommy. They were playing tag and having fun when suddenly, there was a big storm coming.
+
+"Let's go inside and keep playing!" Lily said excitedly, pointing to a mysterious cave.
+
+"What is that?" the storm
+
+ 14550   1.9271    1.0343    0.455  56.5891   0.0200   0.829   116.9s
+ 14600   1.9450    1.0323   -0.853  56.3787   0.0199   0.825   119.6s
+ 14650   1.9238    1.0689   -0.552  56.6987   0.0199   0.831   115.8s
+ 14700   1.9356    0.9513   -0.136  56.5065   0.0191   0.827   116.0s
+ 14750   1.9274    1.0373   -0.596  56.5450   0.0198   0.828   116.1s
+ 14800   1.9161    1.0813   -0.219  56.5319   0.0201   0.832   129.9s
+ 14850   1.9416    1.0526   -0.236  56.5621   0.0200   0.827   142.2s
+ 14900   1.9561    1.1022   -0.268  56.2521   0.0204   0.829   132.0s
+ 14950   1.9141    0.9873    0.225  56.9261   0.0193   0.829   132.0s
+ 15000   1.9287    0.9193   -0.895  56.6897   0.0187   0.820   146.3s
+
+--- Generation at step 15000 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park with her mom. She saw a big tree and said, "Mommy, look at the trees!" Her mom replied, "Yes, it is. Can we pick some apples?"
+
+Lily was so excited and picked one up. Her mom said, "
+
+Step: 8  - Once upon a time, a little girl named Mia went to the mall with her mom. They were very happy and singing songs together every day. Mia liked to skip, jump in the hills until she reached a hill with her mommy.
+
+Mia saw lots of things she had never seen before. It was so big and soft
+
+Step: 16 - Once upon a time, a little girl named Lily went for a walk in the park with her mommy. They saw lots of flowers and trees on a branch to pick some flowers from the park. 
+
+Suddenly, Lily saw a bird flying in front of them and she tried to catch it. But the bird flew away with her
+
+Step: 32 - Once upon a time, a little girl named Amy lived in her bedroom. She had long skin and loved to play with her toys every day in the garden. One morning, she was playing outside when suddenly her cat came out and stole it. Amy was sad because she loved to play with her friends again, but then she remembered how much
+
+ 15050   1.9244    0.9925    0.082  56.6104   0.0193   0.822   144.2s
+ 15100   1.9133    0.9820    0.078  56.7702   0.0191   0.825   130.8s
+ 15150   1.9087    1.0571   -0.708  56.3603   0.0198   0.831   110.0s
+ 15200   1.9179    1.0539   -1.144  56.1122   0.0200   0.834   105.4s
+ 15250   1.9113    1.0557   -0.414  56.3000   0.0199   0.829   111.5s
+ 15300   1.9156    0.9844    0.454  56.1205   0.0194   0.825   151.9s
+ 15350   1.9267    1.0185   -0.748  56.2637   0.0198   0.826   130.8s
+ 15400   1.9046    1.0973   -0.360  56.3670   0.0203   0.829   118.2s
+ 15450   1.9162    1.0838    0.387  56.5723   0.0201   0.825   118.7s
+ 15500   1.9195    1.0509    0.335  56.7095   0.0196   0.823   122.1s
+
+--- Generation at step 15500 ---
+Step: 4  - Once upon a time, a little girl named Lily went on an adventure with her mommy and daddy. They walked along a big forest to find treasure in the woods. Lily was so excited and started running around, but then she got lost in a big puddle. Her mommy told her to stay calm and that it would be okay
+
+Step: 8  - Once upon a time, a little girl named Lily went to the park with her mommy. She saw lots of trees and flowers all day long. Lily liked to look at the flowers, but her mommy said it was a big green frog.
+
+Lily wanted to pet the frog, but she was afraid of him. She
+
+Step: 16 - Once upon a time, a little girl named Lily went for a walk in the woods. She saw many animals and plants, but there was no animals inside him. Her mommy told her that they were going to record the stones in a big house.
+
+At first, Lily was scared because she didn't like the rain anymore.
+
+Step: 32 - Once upon a time, a little girl named Lily was walking through the forest. She saw an old trail by a tree with many juicy fruits and vegetables swimming in it. She ran to the trail, but when she reached the top of a big field she realised that someone had left from this trail.
+
+Lily was so excited to
+
+ 15550   1.8991    1.0837   -1.117  56.2300   0.0202   0.832   117.8s
+ 15600   1.9085    1.0473   -0.737  56.2956   0.0198   0.828   114.4s
+ 15650   1.8873    1.0790    0.472  56.5495   0.0199   0.829   117.5s
+ 15700   1.9231    1.1140    0.029  56.1881   0.0204   0.827   129.0s
+ 15750   1.9011    0.9733    0.326  56.8393   0.0190   0.821   138.4s
+ 15800   1.8905    1.0798   -1.240  56.6886   0.0198   0.826   126.5s
+ 15850   1.9262    1.0819   -1.040  56.2696   0.0201   0.829   132.3s
+ 15900   1.9121    1.0780    0.670  56.7148   0.0199   0.823   134.1s
+ 15950   1.8956    1.0213   -0.584  56.7997   0.0194   0.826   138.7s
+ 16000   1.8899    1.0759    0.052  56.7867   0.0198   0.823   132.5s
+
+--- Generation at step 16000 ---
+Step: 4  - Once upon a time, a little girl was very bossy. She had lots of energy to do everything, so she found some little clothes and started writing. She would look at them with different shapes on it, can even make somethingy.
+
+One day she was writing her mom with an idea - two people in the garage.
+
+Step: 8  - Once upon a time, a little girl named Lily went to the park with her mommy. They walked on a bench and Tim saw an elderly man selling apples for dinner. He went up to the man and asked, "Mommy, can we have some apples?" 
+
+"Of course," replied Lily. "We can only
+
+Step: 16 - Once upon a time, a little girl named Lily went to the park with her mom. They saw many things and days there were big trees, flowers that went on tall grass. Lily loved to play on the swings and slide, but one day it started raining outside.
+
+Lily's mom told her that they needed to clean up
+
+Step: 32 - Once upon a time, a little girl named Lily went to the farm with her mommy. They saw many animals there, like cows, pigs and horses. Lily loved to play outside in the farm with her mommy.
+
+One day, Lily saw a big pile of hay in the barn. She wanted to play with them,
+
+ 16050   1.8981    1.0336   -0.205  57.0639   0.0195   0.820   131.5s
+ 16100   1.9142    1.0441   -0.688  56.4781   0.0199   0.823   113.2s

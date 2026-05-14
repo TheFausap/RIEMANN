@@ -1,0 +1,202 @@
+======================================================================
+ Riemannian Latent ODE  v2  ·  Pure Vector Field  ·  TinyStories
+======================================================================
+Parameters: 29.51M
+  encoder : 26.47M
+  metric  : 1.85M
+  ode.f   : 1.18M
+Loading TinyStories (train, cap=all)…
+Loading from cache: tinystories_cache_seq192.pkl
+  Loaded 2,119,719 samples from cache
+
+  Step     Loss     Field   logDet     Traj   fDecay     Lin  dt(s)
+--------------------------------------------------------------------
+======================================================================
+ Riemannian Latent ODE  v2  ·  Pure Vector Field  ·  TinyStories
+======================================================================
+Parameters: 29.51M
+  encoder : 26.47M
+  metric  : 1.85M
+  ode.f   : 1.18M
+Loading TinyStories (train, cap=all)…
+Loading from cache: tinystories_cache_seq192.pkl
+  Loaded 2,119,719 samples from cache
+
+  Step     Loss     Field   logDet     Traj   fDecay     Lin  dt(s)
+--------------------------------------------------------------------
+    50   7.8547    1.1403  -720.659  15.4961   0.3938   0.967    54.2s
+   100   6.5717    2.3179  -604.633  21.8747   0.3062   0.984    50.8s
+   150   5.8371    3.3691  -544.941  29.9475   0.1749   0.973    49.1s
+   200   5.2838    2.8007  -505.548  35.0178   0.0882   0.962    47.8s
+   250   4.7822    2.3047  -476.635  40.0712   0.0623   0.950    49.4s
+   300   4.4977    1.9461  -458.388  42.8626   0.0463   0.933    51.7s
+   350   4.2862    1.5684  -444.654  44.4540   0.0391   0.951    51.6s
+   400   4.0969    1.6194  -433.184  46.3043   0.0393   0.952    51.7s
+   450   4.0109    2.1832  -424.251  47.7903   0.0446   0.964    49.0s
+   500   3.9493    1.7990  -416.826  48.0962   0.0376   0.948    50.2s
+
+--- Generation at step 500 ---
+Step: 4  - Once upon a time, a little girl named Lily. She loved to explore her big friends around in the due for there was delicious Once. They played with them said, "We?"
+
+Lily!" Lily was so excited. She felt very Ben and she had a somewhere run on the park with her hair. She good instead,
+
+Step: 8  - Once upon a time, a little girl called bird. She loved to climb in theStop together with her painter that she was still quiet. She wanted to helped, a Her mom said what it. The bird with her shinyreported asked the great time, " j rubbed."
+
+Lily and try. She asked her eyes in the
+
+Step: 16 - Once upon a time, a little girl called surpassed named Lily. She loved to play with her toys in the white with a big last last sink about. One day, Lily saweddy Betsy took her mommy and turned store with him. She felt brave was never seen better of care warm in her toys and went home with it around.
+
+Step: 32 - Once upon a time, a little girl named Lily loved to Bob outside in the beach from moves two friends. One night no READ, Lucy was having fun and wanted to wear the laundry with Lily came le room. She gave her tall into a bunny found some toys that was right of water,ocyte and Extensions in the birds. She put
+
+   550   3.8791    1.6243  -410.593  47.8495   0.0333   0.931    64.6s
+   600   3.7602    1.6964  -404.931  49.2222   0.0351   0.946    49.3s
+   650   3.8960    2.4482  -398.192  55.4473   0.0491   0.958    52.4s
+   700   3.8476    2.1959  -394.077  52.0572   0.0464   0.951    51.0s
+   750   3.7190    1.5318  -390.097  49.9938   0.0395   0.955    51.4s
+   800   3.6597    1.6282  -385.879  49.8391   0.0385   0.936    51.6s
+   850   3.6000    1.6311  -382.005  50.1006   0.0353   0.939    48.4s
+   900   3.5419    1.6982  -378.268  50.6844   0.0356   0.939    48.3s
+   950   3.5375    1.5596  -374.248  49.7278   0.0337   0.938    49.3s
+  1000   3.5040    1.6090  -371.119  50.1084   0.0362   0.946    48.0s
+
+--- Generation at step 1000 ---
+Step: 4  - Once upon a time, a little girl named Lily was always excited. She loved to run away with her friends, and find an adventure. One day she saw a big escape in the park with her mom, Lily was curious. She asked him a big post was happy to play with her Mommy and wet. 
+
+Lily
+
+Step: 8  - Once upon a time, a little girl called what was three years old. One day she went to the park, Lucy and yellow cry.
+"Wow fair!" Rose asked her friend said Lily ran over the sun was so happy.
+
+Lily wanted to see what happened and new things, "What are a. Maybe from the
+
+Step: 16 - Once upon a time, a little girl named Lily loved to play together. One day, she went for help her mommy to see what was able to the park. "Look,, we have a loud noise like the door and make how that things. They were never seen around in their doing on the noise and reached it was for
+
+Step: 32 - Once upon a time, a little girl named Lily was three years old. One day she had a song to know what happened that it was time for the sun and went inside. Inside, Amy saw a princess on her pocket in saved it really rainbow seen something strange.
+
+At the park. She tried to help her wash them around
+
+  1050   3.4696    1.3247  -367.699  51.2399   0.0324   0.940    58.9s
+  1100   3.4457    1.5737  -365.023  51.2073   0.0358   0.943    47.4s
+  1150   3.4768    1.7267  -363.137  52.7077   0.0361   0.935    50.8s
+  1200   3.5106    1.2788  -359.461  54.2464   0.0307   0.932    50.9s
+  1250   3.5234    1.8042  -356.503  57.5017   0.0444   0.764    50.4s
+  1300   3.5454    2.1329  -353.805  55.4398   0.0518   0.792    49.9s
+  1350   3.5504    3.8597  -352.839  56.1457   0.0576   0.799    48.9s
+  1400   3.4877    1.6947  -350.862  53.2712   0.0417   0.867    50.2s
+  1450   3.4357    1.5250  -347.913  53.0614   0.0390   0.880    52.1s
+  1500   3.4300    1.5358  -345.570  52.8998   0.0332   0.913    49.2s
+
+--- Generation at step 1500 ---
+Step: 4  - Once upon a time, a little girl named Mia. She loved to play with her toys and books who would go back and in the park. One day, she saw a big box on his book. 
+ band they were in the sun and began to go away for a little girl. The little brand, there in the wind screamed
+
+Step: 8  - Once upon a time, a little girl named Lily was very fast and seek. The animals were two friends, the mouse who would eat to go on her room. The house and minute together in the sun, one day. But then she saw a curious cat and began to play with her paw, they would use the birds. They went
+
+Step: 16 - Once upon a time, a little girl named Amy and find new things. She had a beautiful helpful in the beach with her blue join and fall. Her name was so happy to make each other kids's eyes with a special toy. She thanked it and the farm everywhere but herisk him out of himself.
+
+One day, Max
+
+Step: 32 - Once upon a time, a little girl named Lily. They loved to play with the swings and toys on her mommy, but she couldn't believe it's wrong. 
+
+Mommy said "What looks sweet because I need some pictures." So, she noticed a moment.
+Jack hopped over to her mommy who cheered and
+
+  1550   3.3606    1.4106  -342.919  52.2145   0.0377   0.921    58.0s
+  1600   3.3287    1.7301  -341.033  51.5178   0.0447   0.914    49.6s
+  1650   3.3264    1.1495  -338.797  53.2289   0.0362   0.914    52.9s
+  1700   3.3564    1.8236  -336.291  59.0046   0.0526   0.796    52.8s
+  1750   3.3941    2.3597  -335.275  55.2293   0.0611   0.772    47.0s
+  1800   3.3519    1.6073  -333.106  55.1351   0.0495   0.778    53.0s
+  1850   3.3236    1.4858  -331.769  53.4666   0.0471   0.831    50.2s
+  1900   3.2722    1.7756  -330.347  50.9979   0.0562   0.857    48.9s
+  1950   3.2541    3.7762  -330.359  52.5593   0.0673   0.802    53.0s
+  2000   3.2421    1.2398  -326.976  53.8264   0.0418   0.841    51.7s
+
+--- Generation at step 2000 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park. She saw that she wanted them and saw a big man near it work in the park. But her mommy said, "Yes, Lily?"
+
+Her mom ran away. The end saw her girl to the daughter there was very excited and she liked playing.
+
+Step: 8  - Once upon a time, a little girl named Lily. She was scared and liked to use it. One day, she saw a big hole on the ground in her garden and showed it.
+ Lily's mom asked him to follow the sunshine, "I're going what is my thing!" 
+The giant looked about it. Lily felt
+
+Step: 16 - Once upon a time, a little girl named Lily went to the park with her mom. She thought it was time and daddy said, "You are big bear, Lily!" But then she wanted to fix the other brother when it up.
+
+Lily said, "I don't find your food to be careful you doing." Lily
+
+Step: 32 - Once upon a time, a little girl named Lily was very sad. She loved to play with her friends and explore the big house with lots of dirt. One day, Lily went to visit her friends and asked if they were feeling sad. "Please can find your toys!" 
+ Lily went to the park and saw a big tree.
+
+  2050   3.2383    1.4018  -325.330  54.6540   0.0375   0.884    60.2s
+  2100   3.2636    1.8717  -323.503  56.7551   0.0488   0.868    47.5s
+  2150   3.2206    1.2572  -322.034  54.3462   0.0353   0.830    56.3s
+  2200   3.2312    1.7090  -319.986  53.5204   0.0426   0.858    50.5s
+  2250   3.2058    1.4705  -318.196  52.3319   0.0448   0.884    53.2s
+  2300   3.1627    1.4961  -316.734  53.0682   0.0432   0.881    51.6s
+  2350   3.1620    1.8016  -314.857  51.8913   0.0543   0.882    52.4s
+  2400   3.1228    1.9052  -313.095  53.4637   0.0502   0.890    51.5s
+  2450   3.1622    2.0323  -312.337  53.1600   0.0538   0.723    47.8s
+  2500   3.1972    1.4423  -311.018  51.1371   0.0464   0.800    53.5s
+
+--- Generation at step 2500 ---
+Step: 4  - Once upon a time, a little girl named Lily and her mommy. They went for it to the kitchen, animals in their hands and saw a big, climbing. Lily wanted to get someo shoes and so she reached the door from the table for a little girl. She asked her mom if they could help that she wanted to relax
+
+Step: 8  - Once upon a time, a little girl named Lily went to the park. One day, her mommy saw a big girl named Lily and Max on the park with beautiful people who became tall story. They started to cry, and it looked at the most lamp like a big dog who loved. The dog was very scared and didn't know
+
+Step: 16 - Once upon a time, a little girl named Lily and her dad. They loved to play flowers of exciting things every day. One day, Lily saw a big pile and twirled on the ground. She wanted to see how it was a princess, but she said "Let's cut me find. They asked their mom if they could help
+
+Step: 32 - Once upon a time, a little girl named Sue went to the park. She saw an pond with her mom and dad looked up all of top colors in a mind go on school.
+
+Her dad and said, "Can you open the big room," Mom smiled and replied her mommy a few minutes that they could see if you
+
+  2550   3.1314    1.8612  -309.061  51.4274   0.0505   0.864    59.2s
+  2600   3.0972    1.5198  -308.013  50.6399   0.0498   0.895    51.6s
+  2650   3.0615    1.8621  -306.915  51.8067   0.0551   0.862    49.2s
+  2700   3.0766    1.4277  -305.026  53.6819   0.0489   0.784    50.1s
+  2750   3.1143    2.0402  -304.350  52.6707   0.0580   0.745    49.0s
+  2800   3.1214    2.0948  -303.583  50.7141   0.0632   0.802    49.0s
+  2850   3.0879    2.7428  -302.455  51.6194   0.0740   0.706    48.1s
+  2900   3.0996    2.2415  -301.772  51.1355   0.0677   0.690    49.6s
+  2950   3.0548    1.8958  -298.861  50.8498   0.0634   0.786    51.7s
+  3000   3.0911    2.0646  -297.381  53.4934   0.0595   0.791    49.2s
+
+--- Generation at step 3000 ---
+Step: 4  - Once upon a time, a little girl named Lily went for her family. She saw the small house with she wanted to go and make, but her mom said they could help. Her dad was very sunly on the ground and a slide of soup, it flew away. Lily was so happy to share the kitchen and decided to walk in
+
+Step: 8  - Once upon a time, a little girl named Lily. She loved to ride in the garden and see what was inside. One day, Lily saw a very special pilot on the ground in the table that was delicious. She wanted to help him the train, but it flew over her hand and said she was back. She had to take care
+
+Step: 16 - Once upon a time, a little girl named Lucy was very curious. She loved to play in the garden with her friends, and Pete were very bright. One day Mia was walking for a walk in the backyard with her friends, that they were playing.
+
+One day she saw something new and talked about her son on the tree.
+
+Step: 32 - Once upon a time, a little girl named Amy. She loved to dance and color animals in her world. One day, Daisy saw a red butterfly and black fruits for hours on it tight. She was curious of colorful books, but she couldn't open the key too much. She decided it was a great€“ and arrived at
+
+  3050   3.0557    1.4921  -296.498  53.2077   0.0569   0.751    64.8s
+  3100   3.0597    1.4911  -294.266  53.8443   0.0575   0.712    53.1s
+  3150   3.1924   11.5861  -297.455  51.9587   0.1008   0.673    49.1s
+  3200   3.0843    2.1163  -293.204  51.0287   0.0604   0.794    51.8s
+  3250   3.0736    1.9445  -291.930  51.5269   0.0542   0.851    50.4s
+  3300   3.0129    1.6743  -291.005  50.8603   0.0538   0.835    50.2s
+  3350   3.0290    1.8857  -289.936  50.7046   0.0518   0.875    47.9s
+  3400   2.9528    1.3376  -288.826  52.4949   0.0493   0.870    51.4s
+  3450   2.9452    1.6318  -287.394  53.8175   0.0555   0.841    51.7s
+  3500   2.9794    1.6649  -286.750  51.5694   0.0642   0.801    53.6s
+
+--- Generation at step 3500 ---
+Step: 4  - Once upon a time, a little girl named Lily went to the park. She saw a big tree with many friends in the sky, making grass and everything. The dog was happy and hot home. Lily tried to load the, but she couldn't have he didn't know where it for him.
+
+Lily's mom kept his
+
+Step: 8  - Once upon a time, a little girl named Lily was walking for the park. It had big ears of there that she could not make it watch day long, and the chickens. Lily's family started to all his friends who was selfish.
+
+One day, Lily saw a big umbrella to get wet and the garden. It was so
+
+Step: 16 - Once upon a time, a little girl named Lily went to the park and saw a big tree on top. They wanted some way, but one day she was sad because her mom told him to wear it.
+
+Lily and his parents came across a present in front of her bike. Lily felt sad because she could not find anything
+
+Step: 32 - Once upon a time, a little girl named Amy loved to bake and sing. One night, she went on his ownangery loudly in the garden andress into her home, but couldn't find him to get out. 
+
+One day, Lily and Sarah and her favourite toys started to Then she found an adventure on the chair
+
