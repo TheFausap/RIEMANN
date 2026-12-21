@@ -24,6 +24,7 @@ from typing import Any, Dict, Optional
 import torch
 import torch.nn.functional as F
 from transformers import AutoConfig, AutoModelForCausalLM, PretrainedConfig, PreTrainedModel
+from transformers.generation import GenerationMixin
 from transformers.modeling_outputs import CausalLMOutputWithPast
 
 from riemannian_model import RiemannianODEModel
@@ -93,10 +94,10 @@ class RiemannianLMConfig(PretrainedConfig):
         )
 
 
-class RiemannianLMForCausalLM(PreTrainedModel):
+class RiemannianLMForCausalLM(PreTrainedModel, GenerationMixin):
     config_class = RiemannianLMConfig
     base_model_prefix = "model"
-    _tied_weights_keys = ["model.out_proj.weight"]
+    _tied_weights_keys = {"model.out_proj.weight": "model.encoder.embed.weight"}
 
     def __init__(self, config: RiemannianLMConfig):
         super().__init__(config)
@@ -144,7 +145,7 @@ class RiemannianLMForCausalLM(PreTrainedModel):
     def set_output_embeddings(self, new_embeddings):
         self.model.out_proj = new_embeddings
 
-    def tie_weights(self):
+    def tie_weights(self, **kwargs):
         self.model.out_proj.weight = self.model.encoder.embed.weight
 
     def forward(
