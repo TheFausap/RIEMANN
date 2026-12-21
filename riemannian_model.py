@@ -58,7 +58,7 @@ def _cholesky_woodbury(
     log_d_sum: torch.Tensor,
     v_flat: Optional[torch.Tensor],
     alpha: float,
-    eye_r: torch.Tensor,
+    eye_r: Optional[torch.Tensor] = None,
     jitter: float = 1e-6,
     need_log_det: bool = False,
 ) -> Tuple[Optional[torch.Tensor], Optional[torch.Tensor]]:
@@ -72,7 +72,8 @@ def _cholesky_woodbury(
         log_d_sum  : (N,) or scalar    Σ_i log d_i
         v_flat     : (N, d) or None    RHS vector; if None only log_det is computed
         alpha      : scalar > 0
-        eye_r      : (r, r) identity buffer on same device (float32)
+        eye_r      : optional (r, r) identity tensor; created fresh if None to
+                     stay immune to HF meta/to_empty uninitialized buffers
         jitter     : tiny diagonal stabilizer on I_r (avoids host sync on info)
         need_log_det: whether to compute log det g
 
@@ -90,7 +91,10 @@ def _cholesky_woodbury(
 
         # M = (1 + jitter) I_r + α · Ũ Ũᵀ  -> (N, r, r), guaranteed SPD with λ_min >= 1
         UUt = torch.bmm(U_tilde, U_tilde.transpose(1, 2))
-        eye = eye_r.to(device=dev, dtype=torch.float32)
+        if eye_r is None:
+            eye = torch.eye(U_f.shape[1], device=dev, dtype=torch.float32)
+        else:
+            eye = eye_r.to(device=dev, dtype=torch.float32)
         M = (1.0 + jitter) * eye.unsqueeze(0) + alpha * UUt
         M = 0.5 * (M + M.transpose(1, 2))
 
@@ -309,8 +313,6 @@ class DiagLowRankMetric(RiemannianMetric):
         nn.init.normal_(self.u_head.weight, mean=0.0, std=0.02 / math.sqrt(h))
         nn.init.zeros_(self.u_head.bias)
 
-        self.register_buffer("eye_r", torch.eye(self.rank, dtype=torch.float32), persistent=False)
-
     def _factors(self, z_flat: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         h = self.trunk(z_flat)
         s = self.log_scale_bound * torch.tanh(self.s_head(h))  # (N, d)
@@ -327,7 +329,7 @@ class DiagLowRankMetric(RiemannianMetric):
         v_flat = v.reshape(-1, self.dim)
         U, inv_sqrt_d, log_d_sum = self._factors(z_flat)
         g_inv_v, _ = _cholesky_woodbury(
-            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, self.eye_r, need_log_det=False
+            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, need_log_det=False
         )
         return g_inv_v.reshape(shape)
 
@@ -338,7 +340,7 @@ class DiagLowRankMetric(RiemannianMetric):
         z_flat = z.reshape(-1, self.dim)
         U, inv_sqrt_d, log_d_sum = self._factors(z_flat)
         _, ld = _cholesky_woodbury(
-            U, inv_sqrt_d, log_d_sum, None, self.alpha, self.eye_r, need_log_det=True
+            U, inv_sqrt_d, log_d_sum, None, self.alpha, need_log_det=True
         )
         ld = ld.reshape(shape)
         return ld.mean() if reduce == "mean" else ld
@@ -351,7 +353,7 @@ class DiagLowRankMetric(RiemannianMetric):
         v_flat = v.reshape(-1, self.dim)
         U, inv_sqrt_d, log_d_sum = self._factors(z_flat)
         g_inv_v, ld = _cholesky_woodbury(
-            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, self.eye_r, need_log_det=True
+            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, need_log_det=True
         )
         return g_inv_v.reshape(shape), ld.reshape(shape[:-1])
 
@@ -377,7 +379,6 @@ class LearnedMetric(RiemannianMetric):
             nn.SiLU(),
             nn.Linear(dim // 2, self.rank * dim),
         )
-        self.register_buffer("eye_r", torch.eye(self.rank, dtype=torch.float32), persistent=False)
 
     def _const_diag(self, device: torch.device) -> Tuple[torch.Tensor, torch.Tensor]:
         inv_sqrt_d = torch.tensor(1.0 / math.sqrt(self.epsilon), device=device, dtype=torch.float32)
@@ -391,7 +392,7 @@ class LearnedMetric(RiemannianMetric):
         U = self.net(z_flat).reshape(-1, self.rank, self.dim)
         inv_sqrt_d, log_d_sum = self._const_diag(z.device)
         result, _ = _cholesky_woodbury(
-            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, self.eye_r, need_log_det=False
+            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, need_log_det=False
         )
         return result.reshape(shape)
 
@@ -403,7 +404,7 @@ class LearnedMetric(RiemannianMetric):
         U = self.net(z_flat).reshape(-1, self.rank, self.dim)
         inv_sqrt_d, log_d_sum = self._const_diag(z.device)
         _, ld = _cholesky_woodbury(
-            U, inv_sqrt_d, log_d_sum, None, self.alpha, self.eye_r, need_log_det=True
+            U, inv_sqrt_d, log_d_sum, None, self.alpha, need_log_det=True
         )
         ld = ld.reshape(shape)
         return ld.mean() if reduce == "mean" else ld
@@ -417,7 +418,7 @@ class LearnedMetric(RiemannianMetric):
         U = self.net(z_flat).reshape(-1, self.rank, self.dim)
         inv_sqrt_d, log_d_sum = self._const_diag(z.device)
         result, ld = _cholesky_woodbury(
-            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, self.eye_r, need_log_det=True
+            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, need_log_det=True
         )
         return result.reshape(shape), ld.reshape(shape[:-1])
 
@@ -437,7 +438,6 @@ class FinslerMetric(RiemannianMetric):
             nn.SiLU(),
             nn.Linear(dim // 2, self.rank * dim),
         )
-        self.register_buffer("eye_r", torch.eye(self.rank, dtype=torch.float32), persistent=False)
 
     def _build_U(self, z: torch.Tensor, v: torch.Tensor):
         z_flat = z.reshape(-1, self.dim)
@@ -455,7 +455,7 @@ class FinslerMetric(RiemannianMetric):
         U, _, v_flat = self._build_U(z, v)
         inv_sqrt_d, log_d_sum = self._const_diag(z.device)
         result, _ = _cholesky_woodbury(
-            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, self.eye_r, need_log_det=False
+            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, need_log_det=False
         )
         return result.reshape(z.shape)
 
@@ -467,7 +467,7 @@ class FinslerMetric(RiemannianMetric):
         U, _, _ = self._build_U(z, v)
         inv_sqrt_d, log_d_sum = self._const_diag(z.device)
         _, ld = _cholesky_woodbury(
-            U, inv_sqrt_d, log_d_sum, None, self.alpha, self.eye_r, need_log_det=True
+            U, inv_sqrt_d, log_d_sum, None, self.alpha, need_log_det=True
         )
         ld = ld.reshape(z.shape[:-1])
         return ld.mean() if reduce == "mean" else ld
@@ -478,7 +478,7 @@ class FinslerMetric(RiemannianMetric):
         U, _, v_flat = self._build_U(z, v)
         inv_sqrt_d, log_d_sum = self._const_diag(z.device)
         result, ld = _cholesky_woodbury(
-            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, self.eye_r, need_log_det=True
+            U, inv_sqrt_d, log_d_sum, v_flat, self.alpha, need_log_det=True
         )
         return result.reshape(z.shape), ld.reshape(z.shape[:-1])
 
@@ -548,10 +548,16 @@ class KerrMetric(RadialMetric):
         self.bump_strength = bump_strength
         self.bump_width = bump_width
         self.rotation = rotation
+        self._k_cache: Dict[Tuple[torch.device, torch.dtype], torch.Tensor] = {}
 
-        idx = torch.arange(self.dim)
-        K = (idx.unsqueeze(1) < idx.unsqueeze(0)).float() - (idx.unsqueeze(1) > idx.unsqueeze(0)).float()
-        self.register_buffer("K", K, persistent=False)
+    def _get_K(self, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+        key = (device, dtype)
+        K = self._k_cache.get(key)
+        if K is None:
+            idx = torch.arange(self.dim, device=device)
+            K = ((idx.unsqueeze(1) < idx.unsqueeze(0)).float() - (idx.unsqueeze(1) > idx.unsqueeze(0)).float()).to(dtype)
+            self._k_cache[key] = K
+        return K
 
     def _radial_functions(self, r: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         bump = self.bump_strength * torch.exp(-((r - self.horizon_radius) / self.bump_width) ** 2)
@@ -568,7 +574,8 @@ class KerrMetric(RadialMetric):
         result = radial + tangential
 
         rot_strength = self.rotation * torch.exp(-((r - self.horizon_radius) / self.bump_width) ** 2)
-        Kz_hat = F.linear(z_hat, self.K.to(dtype=z_hat.dtype))
+        K = self._get_K(z_hat.device, z_hat.dtype)
+        Kz_hat = F.linear(z_hat, K)
         rot_term = rot_strength * Kz_hat
         rot_term = rot_term - z_hat * torch.sum(rot_term * z_hat, dim=-1, keepdim=True)
         return (result + rot_term).reshape(z.shape)

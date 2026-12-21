@@ -154,6 +154,11 @@ class RiemannianLMForCausalLM(PreTrainedModel, GenerationMixin):
         self.model.out_proj.weight = self.model.encoder.embed.weight
         if self.model.metric is not None and self.model.ode is not None:
             self.model.ode.metric = self.model.metric
+        if kwargs or hasattr(self, "all_tied_weights_keys"):
+            try:
+                return super().tie_weights(**kwargs)
+            except TypeError:
+                return super().tie_weights()
 
     def forward(
         self,
@@ -167,7 +172,7 @@ class RiemannianLMForCausalLM(PreTrainedModel, GenerationMixin):
         n_steps: Optional[int] = None,
         **kwargs: Any,
     ):
-        return_dict = return_dict if return_dict is not None else self.config.use_return_dict
+        return_dict = True if return_dict is None else return_dict
         steps = self.config.ode_steps_infer if n_steps is None else int(n_steps)
         logits, _ = self.model.forward_logits(input_ids, n_steps=steps, return_telemetry=False)
 
