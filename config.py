@@ -29,6 +29,7 @@ class ModelConfig:
     eos_token_id: int = 2
     integrator: str = "euler"             # euler (fast for training) | rk4 (high accuracy)
     ode_hidden_mult: int = 2
+    ode_checkpoint: bool = False          # activation checkpointing per ODE step (saves VRAM)
     detach_log_det: bool = True
     # Schwarzschild/Kerr-specific kwargs
     horizon_radius: float = 1.0

@@ -15,11 +15,12 @@
     "eos_token_id": 2,
     "integrator": "euler",
     "ode_hidden_mult": 2,
+    "ode_checkpoint": true,
     "detach_log_det": true
   },
   "training": {
-    "batch": 32,
-    "grad_accum": 1,
+    "batch": 16,
+    "grad_accum": 2,
     "lr": 3e-4,
     "min_lr_ratio": 0.1,
     "warmup_steps": 300,

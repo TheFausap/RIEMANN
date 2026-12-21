@@ -400,6 +400,7 @@ def _make_model(model_cfg: ModelConfig, train_cfg: TrainingConfig) -> Riemannian
         log_scale_bound=model_cfg.log_scale_bound,
         integrator=model_cfg.integrator,
         ode_hidden_mult=model_cfg.ode_hidden_mult,
+        ode_checkpoint=model_cfg.ode_checkpoint,
         dt=train_cfg.dt,
         ode_steps_min=train_cfg.ode_steps_min,
         ode_steps_max=train_cfg.ode_steps_max,
@@ -485,6 +486,8 @@ def train(args) -> None:
         model_cfg.metric_rank = args.metric_rank
     if args.integrator is not None:
         model_cfg.integrator = args.integrator
+    if args.ode_checkpoint:
+        model_cfg.ode_checkpoint = True
     if args.batch is not None:
         train_cfg.batch = args.batch
     if args.grad_accum is not None:
@@ -746,6 +749,8 @@ def parse_args():
     p.add_argument("--metric-type", default=None)
     p.add_argument("--metric-rank", type=int, default=None)
     p.add_argument("--integrator", choices=["euler", "rk4"], default=None)
+    p.add_argument("--ode-checkpoint", action="store_true",
+                   help="Enable activation checkpointing per ODE step (cuts VRAM for r=64/rk4/seq=512)")
     p.add_argument("--ode-steps", type=int, default=None)
     p.add_argument("--batch", type=int, default=None)
     p.add_argument("--grad-accum", type=int, default=None)

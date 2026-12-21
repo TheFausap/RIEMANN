@@ -86,6 +86,7 @@ def bench_model(
     name: str,
     model_kwargs: Dict,
     batch: int,
+    grad_accum: int,
     seq_len: int,
     ode_steps: int,
     device: torch.device,
@@ -110,24 +111,26 @@ def bench_model(
     model.train()
     for _ in range(warmup):
         opt.zero_grad(set_to_none=True)
-        with torch.amp.autocast(device_type=device.type, dtype=amp_dtype, enabled=use_amp):
-            loss, fl, ml, _ = model(x, y, n_steps=ode_steps)
-            (loss + 1e-4 * fl + 1e-4 * ml).backward()
+        for _ in range(grad_accum):
+            with torch.amp.autocast(device_type=device.type, dtype=amp_dtype, enabled=use_amp):
+                loss, fl, ml, _ = model(x, y, n_steps=ode_steps)
+                ((loss + 1e-4 * fl + 1e-4 * ml) / grad_accum).backward()
         opt.step()
     _sync(device)
 
     t0 = time.perf_counter()
     for _ in range(iters):
         opt.zero_grad(set_to_none=True)
-        with torch.amp.autocast(device_type=device.type, dtype=amp_dtype, enabled=use_amp):
-            loss, fl, ml, _ = model(x, y, n_steps=ode_steps)
-            (loss + 1e-4 * fl + 1e-4 * ml).backward()
+        for _ in range(grad_accum):
+            with torch.amp.autocast(device_type=device.type, dtype=amp_dtype, enabled=use_amp):
+                loss, fl, ml, _ = model(x, y, n_steps=ode_steps)
+                ((loss + 1e-4 * fl + 1e-4 * ml) / grad_accum).backward()
         opt.step()
     _sync(device)
     elapsed = time.perf_counter() - t0
 
     ms_step = (elapsed / iters) * 1e3
-    tok_s = (batch * seq_len * iters) / elapsed
+    tok_s = (batch * grad_accum * seq_len * iters) / elapsed
     vram_gb = (
         torch.cuda.max_memory_allocated(device) / (1024 ** 3)
         if device.type == "cuda"
@@ -160,6 +163,9 @@ def main():
     p.add_argument("--d-model", type=int, default=384)
     p.add_argument("--n-heads", type=int, default=6)
     p.add_argument("--batch", type=int, default=32)
+    p.add_argument("--grad-accum", type=int, default=1)
+    p.add_argument("--ode-checkpoint", action="store_true",
+                   help="Enable activation checkpointing per ODE step")
     p.add_argument("--seq-lens", type=int, nargs="+", default=[256, 512])
     p.add_argument("--ode-steps", type=int, default=6)
     p.add_argument("--integrators", nargs="+", default=["euler", "rk4"], choices=["euler", "rk4"])
@@ -179,7 +185,8 @@ def main():
         amp_dtype = torch.float32
 
     gpu_name = torch.cuda.get_device_name(device) if device.type == "cuda" else str(device)
-    print(f"Benchmarking on: {gpu_name} | amp={amp_dtype if use_amp else 'fp32'} | batch={args.batch}")
+    print(f"Benchmarking on: {gpu_name} | amp={amp_dtype if use_amp else 'fp32'} | "
+          f"batch={args.batch}x{args.grad_accum} | ode_checkpoint={args.ode_checkpoint}")
     print(f"CU estimate assumes {args.tokens_per_word:.2f} tok/word and {args.cu_per_hr:.2f} CU/hr (adjust --cu-per-hr for L4 vs A100)")
 
     if not args.skip_kernel:
@@ -192,7 +199,13 @@ def main():
             iters=10,
         )
 
-    base = dict(vocab_size=args.vocab_size, d_model=args.d_model, n_heads=args.n_heads, backbone="sdpa")
+    base = dict(
+        vocab_size=args.vocab_size,
+        d_model=args.d_model,
+        n_heads=args.n_heads,
+        backbone="sdpa",
+        ode_checkpoint=args.ode_checkpoint,
+    )
     configs: List[Tuple[str, Dict, int]] = [
         ("plain_L7 (no ODE)", {**base, "n_layers": 7, "metric_type": "none"}, 0),
     ]
@@ -205,13 +218,13 @@ def main():
         ])
 
     for seq_len in args.seq_lens:
-        print(f"\n### seq_len = {seq_len} (ode_steps={args.ode_steps}, batch={args.batch})")
+        print(f"\n### seq_len = {seq_len} (ode_steps={args.ode_steps}, batch={args.batch}x{args.grad_accum}, ckpt={args.ode_checkpoint})")
         print("| Model | Params | ms/step | tok/s | VRAM (GB) | min/100M w | est CU/100M w |")
         print("|---|---:|---:|---:|---:|---:|---:|")
         for name, kw, steps in configs:
             try:
                 r = bench_model(
-                    name, kw, args.batch, seq_len, steps, device,
+                    name, kw, args.batch, args.grad_accum, seq_len, steps, device,
                     amp_dtype, use_amp, args.warmup, args.iters,
                     args.tokens_per_word, args.cu_per_hr,
                 )

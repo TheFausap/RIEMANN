@@ -34,6 +34,7 @@ from typing import Dict, Optional, Tuple
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint as grad_checkpoint
 
 
 def get_device() -> str:
@@ -635,13 +636,21 @@ class RiemannianODECell(nn.Module):
     Strictly token-wise (no cross-token mixing), preserving causal masking.
     The final layer of f_θ is zero-initialized so the ODE starts as identity.
     """
-    def __init__(self, dim: int, metric: RiemannianMetric, hidden_mult: int = 2, integrator: str = "rk4"):
+    def __init__(
+        self,
+        dim: int,
+        metric: RiemannianMetric,
+        hidden_mult: int = 2,
+        integrator: str = "rk4",
+        use_checkpoint: bool = False,
+    ):
         super().__init__()
         self.dim = dim
         self.metric = metric
         if integrator not in ("rk4", "euler"):
             raise ValueError(f"Unknown integrator: {integrator}")
         self.integrator = integrator
+        self.use_checkpoint = bool(use_checkpoint)
         self.f = nn.Sequential(
             nn.LayerNorm(dim),
             nn.Linear(dim, dim * hidden_mult),
@@ -694,11 +703,17 @@ class RiemannianODECell(nn.Module):
                 total_path = torch.zeros((), device=z0.device, dtype=torch.float32)
             z_prev = z0
 
-        for _ in range(n_steps):
+        def _step_fn(z_in: torch.Tensor) -> torch.Tensor:
             if self.integrator == "rk4":
-                z = self._rk4_step(z, dt)
+                return self._rk4_step(z_in, dt)
+            return self._euler_step(z_in, dt)
+
+        do_ckpt = self.use_checkpoint and self.training and z.requires_grad
+        for _ in range(n_steps):
+            if do_ckpt:
+                z = grad_checkpoint(_step_fn, z, use_reentrant=False)
             else:
-                z = self._euler_step(z, dt)
+                z = _step_fn(z)
             with torch.no_grad():
                 step_norm = (z - z_prev).float().norm(dim=-1)
                 if return_token_stats:
@@ -855,6 +870,7 @@ class RiemannianODEModel(nn.Module):
         log_scale_bound: float = 2.0,
         integrator: str = "rk4",
         ode_hidden_mult: int = 2,
+        ode_checkpoint: bool = False,
         dt: float = 0.1,
         ode_steps_min: Optional[int] = None,
         ode_steps_max: Optional[int] = None,
@@ -901,7 +917,11 @@ class RiemannianODEModel(nn.Module):
 
         if self.metric is not None:
             self.ode: Optional[RiemannianODECell] = RiemannianODECell(
-                d_model, self.metric, hidden_mult=ode_hidden_mult, integrator=integrator
+                d_model,
+                self.metric,
+                hidden_mult=ode_hidden_mult,
+                integrator=integrator,
+                use_checkpoint=ode_checkpoint,
             )
         else:
             self.ode = None
