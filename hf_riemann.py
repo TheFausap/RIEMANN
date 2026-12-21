@@ -126,6 +126,11 @@ class RiemannianLMForCausalLM(PreTrainedModel, GenerationMixin):
             bump_width=config.bump_width,
             rotation=config.rotation,
         )
+        tied = {"model.out_proj.weight": "model.encoder.embed.weight"}
+        if self.model.metric is not None and self.model.ode is not None:
+            for name, _ in self.model.metric.named_parameters():
+                tied[f"model.ode.metric.{name}"] = f"model.metric.{name}"
+        self._tied_weights_keys = tied
         self.post_init()
 
     def _init_weights(self, module):
@@ -147,6 +152,8 @@ class RiemannianLMForCausalLM(PreTrainedModel, GenerationMixin):
 
     def tie_weights(self, **kwargs):
         self.model.out_proj.weight = self.model.encoder.embed.weight
+        if self.model.metric is not None and self.model.ode is not None:
+            self.model.ode.metric = self.model.metric
 
     def forward(
         self,
