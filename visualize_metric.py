@@ -38,12 +38,17 @@ import matplotlib.pyplot as plt
 from matplotlib import cm
 from matplotlib.colors import LightSource
 
-# ── Device ───────────────────────────────────────────────────────────────────
-DEVICE = (
-    "mps"  if torch.backends.mps.is_available() else
-    "cuda" if torch.cuda.is_available()          else
-    "cpu"
+from riemannian_model import (
+    LearnedMetric,
+    RiemannianODECell,
+    RiemannianODEModel,
+    TransformerEncoder,
+    get_device,
 )
+from config import load_config
+
+# ── Device ───────────────────────────────────────────────────────────────────
+DEVICE = get_device()
 
 # ── Defaults (override via CLI) ──────────────────────────────────────────────
 D_MODEL_DEFAULT = 384
@@ -59,116 +64,7 @@ METRIC_ALPHA    = 0.05    # softer than v1 (0.5) — prevents g⁻¹ from collap
 EPSILON         = 0.1
 
 
-# ── Minimal re-definition of the model (mirrors riemannian_ode.py) ───────────
-class LearnedMetric(nn.Module):
-    """
-    Position-dependent Riemannian metric:
-        g(z) = εI + α U(z)ᵀ U(z)
-    """
-    def __init__(self, dim, rank=METRIC_RANK, alpha=METRIC_ALPHA, epsilon=0.1):
-        super().__init__()
-        self.dim     = dim
-        self.rank    = rank
-        self.alpha   = alpha
-        self.epsilon = epsilon 
-
-        self.net = nn.Sequential(
-            nn.Linear(dim, dim // 2),
-            nn.SiLU(),
-            nn.Linear(dim // 2, rank * dim),
-        )
-
-    def metric_grad(self, z, v):
-        shape   = z.shape
-        z_flat  = z.reshape(-1, self.dim)
-        v_flat  = v.reshape(-1, self.dim)
-
-        U = self.net(z_flat).reshape(-1, self.rank, self.dim)
-
-        # Force contiguous memory to prevent MPS kernel panic
-        Uv  = torch.einsum("nrd,nd->nr",  U, v_flat).contiguous()
-        UUt = torch.einsum("nrd,nsd->nrs", U, U).contiguous()
-        
-        M = self.epsilon * torch.eye(self.rank, device=z.device).unsqueeze(0) + self.alpha * UUt
-        M = M.contiguous()
-        
-        # MPS fallback for batched linear algebra
-        if M.device.type == 'mps':
-            x = torch.linalg.solve(M.cpu(), Uv.cpu().unsqueeze(-1)).squeeze(-1).to(z.device)
-        else:
-            x = torch.linalg.solve(M, Uv.unsqueeze(-1)).squeeze(-1)
-        
-        result = (1.0 / self.epsilon) * (v_flat - self.alpha * torch.einsum("nrd,nr->nd", U, x))
-
-        return result.reshape(shape)
-
-    def log_det(self, z, reduce='mean'):
-        import math
-        z_flat = z.reshape(-1, self.dim)
-        U   = self.net(z_flat).reshape(-1, self.rank, self.dim)
-        UUt = torch.einsum("nrd,nsd->nrs", U, U).contiguous()
-        
-        M  = self.epsilon * torch.eye(self.rank, device=z.device).unsqueeze(0) + self.alpha * UUt
-        M  = M.contiguous()
-        
-        # MPS fallback for determinant
-        if M.device.type == 'mps':
-            ld = torch.linalg.slogdet(M.cpu())[1].to(z.device)
-        else:
-            ld = torch.linalg.slogdet(M)[1]   
-        
-        ld = ld + (self.dim - self.rank) * math.log(self.epsilon)
-        
-        if reduce == 'mean':
-            return ld.mean()
-        return ld
-
-
-class RiemannianODECell(nn.Module):
-    def __init__(self, dim, metric, hidden_mult=2):
-        super().__init__()
-        self.dim    = dim
-        self.metric = metric
-        self.f = nn.Sequential(
-            nn.LayerNorm(dim),
-            nn.Linear(dim, dim * hidden_mult),
-            nn.SiLU(),
-            nn.Linear(dim * hidden_mult, dim * hidden_mult),
-            nn.SiLU(),
-            nn.Linear(dim * hidden_mult, dim),
-        )
-
-
-class TransformerEncoder(nn.Module):
-    def __init__(self, vocab_size, d_model, n_heads, n_layers, max_len=SEQ_LEN):
-        super().__init__()
-        self.embed = nn.Embedding(vocab_size, d_model, padding_idx=0)
-        self.pos   = nn.Embedding(max_len, d_model)
-        enc_layer  = nn.TransformerEncoderLayer(
-            d_model, n_heads, dim_feedforward=d_model * 4,
-            dropout=0.1, batch_first=True, norm_first=True,
-        )
-        self.encoder = nn.TransformerEncoder(enc_layer, num_layers=n_layers)
-        self.norm    = nn.LayerNorm(d_model)
-
-    def forward(self, x):
-        B, T = x.shape
-        pos  = torch.arange(T, device=x.device).unsqueeze(0)
-        h    = self.embed(x) + self.pos(pos)
-        mask = nn.Transformer.generate_square_subsequent_mask(T, device=x.device)
-        h    = self.encoder(h, mask=mask, is_causal=True)
-        return self.norm(h)
-
-
-class RiemannianODEModel(nn.Module):
-    def __init__(self, vocab_size, d_model, rank, alpha):
-        super().__init__()
-        self.d_model  = d_model
-        self.encoder  = TransformerEncoder(vocab_size, d_model, N_HEADS, N_ENC_LAYERS)
-        self.metric   = LearnedMetric(d_model, rank=rank, alpha=alpha)
-        self.ode      = RiemannianODECell(d_model, self.metric)
-        self.out_proj = nn.Linear(d_model, vocab_size, bias=False)
-        self.out_proj.weight = self.encoder.embed.weight
+# ── Model classes imported from riemannian_model.py (shared module) ───────────
 
 
 # ── Data collection ──────────────────────────────────────────────────────────
@@ -525,6 +421,8 @@ def main():
     p.add_argument("--scale",          type=float, default=3.0,
                    help="grid extent in units of projection std-dev")
     p.add_argument("--alpha",          type=float, default=ALPHA_DEFAULT)
+    p.add_argument("--metric_type",    type=str,   default="learned",
+                   help="metric geometry: learned, finsler, schwarzschild, kerr")
     p.add_argument("--rank",           type=int,   default=RANK_DEFAULT)
     p.add_argument("--dim",            type=int,   default=D_MODEL_DEFAULT)
     p.add_argument("--dt",             type=float, default=DT_DEFAULT)
@@ -538,22 +436,45 @@ def main():
 
     # ── Load model ─────────────────────────────────────────────────────────
     print(f"Loading checkpoint: {args.checkpoint}")
+    # Read metric_type from checkpoint config if present
+    ckpt_preview = torch.load(args.checkpoint, map_location=DEVICE, weights_only=False)
+    ckpt_cfg = ckpt_preview.get("model_config") or ckpt_preview.get("config") or {}
+    is_legacy = "model_config" not in ckpt_preview
+    ckpt_metric_type = ckpt_cfg.get("metric_type", "learned" if is_legacy else args.metric_type)
+    ckpt_backbone = ckpt_cfg.get("backbone", "legacy" if is_legacy else "sdpa")
+    ckpt_eps = ckpt_cfg.get("epsilon", EPSILON)
+    ckpt_heads = ckpt_cfg.get("n_heads", N_HEADS)
+    ckpt_layers = ckpt_cfg.get("n_enc_layers", N_ENC_LAYERS)
+    ckpt_seq = ckpt_cfg.get("seq_len", SEQ_LEN)
+    ckpt_vocab = ckpt_cfg.get("vocab_size", tok.vocab_size)
+    ckpt_integrator = ckpt_cfg.get("integrator", "rk4")
+
     model = RiemannianODEModel(
-        vocab_size=tok.vocab_size, d_model=args.dim,
-        rank=args.rank, alpha=args.alpha,
+        vocab_size=ckpt_vocab,
+        d_model=ckpt_cfg.get("d_model", args.dim),
+        n_heads=ckpt_heads,
+        n_layers=ckpt_layers,
+        max_len=ckpt_seq,
+        backbone=ckpt_backbone,
+        metric_type=ckpt_metric_type,
+        metric_rank=ckpt_cfg.get("metric_rank", args.rank),
+        metric_alpha=ckpt_cfg.get("metric_alpha", args.alpha),
+        epsilon=ckpt_eps,
+        integrator=ckpt_integrator,
     ).to(DEVICE)
 
-    ckpt  = torch.load(args.checkpoint, map_location=DEVICE)
+    ckpt  = ckpt_preview
     state = ckpt["model"] if "model" in ckpt else ckpt
 
     # Use checkpoint config if present
     if isinstance(ckpt, dict) and "config" in ckpt:
         cfg = ckpt["config"]
-        if "alpha" in cfg and cfg["alpha"] != args.alpha:
-            print(f"  WARNING: checkpoint α={cfg['alpha']} ≠ CLI α={args.alpha}; "
+        alpha_val = cfg.get("metric_alpha", cfg.get("alpha"))
+        if alpha_val is not None and alpha_val != args.alpha:
+            print(f"  WARNING: checkpoint α={alpha_val} ≠ CLI α={args.alpha}; "
                   f"using checkpoint value")
-            model.metric.alpha = cfg["alpha"]
-            args.alpha         = cfg["alpha"]
+            model.metric.alpha = alpha_val
+            args.alpha         = alpha_val
 
     missing, unexpected = model.load_state_dict(state, strict=False)
     if unexpected:
