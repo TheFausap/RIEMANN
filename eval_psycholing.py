@@ -376,14 +376,22 @@ def extract_word_records(
                 if k in out:
                     geo_np[k] = out[k][0].float().cpu().numpy()  # (L,)
 
-        z_end_np = None
-        if collect_endpoints and has_ode:
+        z0_norm_np = None
+        if has_ode:
             z0 = model.model.encoder(x)
-            z_fin, _, _, _, _, _ = model.model.ode.integrate(
-                z0, steps, dt=model.model.dt, return_token_stats=False
-            )
-            z_end_np = z_fin[0].float().cpu().numpy()  # (L, d)
+            z0_norm_np = z0[0].float().norm(dim=-1).cpu().numpy()  # (L,)
+            if collect_endpoints:
+                z_fin, _, _, _, _, _ = model.model.ode.integrate(
+                    z0, steps, dt=model.model.dt, return_token_stats=False
+                )
+                z_end_np = z_fin[0].float().cpu().numpy()  # (L, d)
+            else:
+                z_end_np = None
+        else:
+            z0_norm_np = model.model.encoder(x)[0].float().norm(dim=-1).cpu().numpy()
+            z_end_np = None
 
+        prev_rec: Optional[Dict] = None
         for wi, (st, en) in enumerate(spans):
             word = words[wi]
             cw = _clean_word(word)
@@ -397,18 +405,32 @@ def extract_word_records(
                 "sentence_id": sid,
                 "word": word,
                 "clean_word": cw,
+                "word_pos": wi,
                 "is_func": int(cw in FUNCTION_WORDS),
                 "char_len": len(cw),
                 "n_subwords": en - st,
                 "surprisal": float(surp[p_st:p_en].sum()),
+                "z0_norm": float(z0_norm_np[p_st:p_en].mean()),
             }
             if rts is not None:
                 rec["rt"] = float(rts[wi])
             for k, arr in geo_np.items():
                 if k == "path_length":
-                    rec[k] = float(arr[p_st:p_en].sum())
+                    rec["path_length"] = float(arr[p_st:p_en].sum())
+                    rec["path_length_mean"] = float(arr[p_st:p_en].mean())
                 else:
                     rec[k] = float(arr[p_st:p_en].mean())
+            # Spillover lag-1 covariates (same sentence/chunk only)
+            if prev_rec is not None:
+                rec["prev_surprisal"] = prev_rec["surprisal"]
+                rec["prev_char_len"] = prev_rec["char_len"]
+                rec["prev_n_subwords"] = prev_rec["n_subwords"]
+                rec["prev_clean_word"] = prev_rec["clean_word"]
+                rec["prev_z0_norm"] = prev_rec["z0_norm"]
+                for k in ("path_length_mean", "detour_tax", "linearity", "log_det_g", "f_decay"):
+                    if k in prev_rec:
+                        rec[f"prev_{k}"] = prev_rec[k]
+            prev_rec = rec
             records.append(rec)
 
             if z_end_np is not None and len(endpoints_list) < 1500:
@@ -428,6 +450,10 @@ def attach_log_freq(records: List[Dict], freq_counts: Optional[Counter] = None) 
     for r in records:
         c = freq_counts.get(r["clean_word"], 0)
         r["log_freq"] = math.log((c + 1.0) / (total + 1.0))
+        pw = r.get("prev_clean_word")
+        if pw is not None:
+            pc = freq_counts.get(pw, 0)
+            r["prev_log_freq"] = math.log((pc + 1.0) / (total + 1.0))
 
 
 # ── Analyses ─────────────────────────────────────────────────────────────────
@@ -492,7 +518,8 @@ def analyze_reading_times(records: List[Dict]) -> Dict:
         "features": {},
     }
 
-    present_geo = [g for g in GEO_METRICS if g in rt_recs[0]]
+    cand_geo = ["path_length", "path_length_mean", "log_det_g", "detour_tax", "linearity", "f_decay"]
+    present_geo = [g for g in cand_geo if g in rt_recs[0]]
     for g in present_geo:
         gv = np.asarray([r[g] for r in rt_recs], dtype=np.float64)
         X_full = np.column_stack([X_base, gv])
@@ -509,12 +536,66 @@ def analyze_reading_times(records: List[Dict]) -> Dict:
             "p": _safe_float(st["p"]),
         }
 
-    if present_geo:
-        G_all = np.column_stack([np.asarray([r[g] for r in rt_recs]) for g in present_geo])
+    scale_inv_geo = [g for g in ("path_length_mean", "log_det_g", "detour_tax", "linearity", "f_decay") if g in rt_recs[0]]
+    if scale_inv_geo:
+        G_all = np.column_stack([np.asarray([r[g] for r in rt_recs]) for g in scale_inv_geo])
         X_all = np.column_stack([X_base, G_all])
         _, r2_all, _, _ = _ols_fit(X_all, y)
         out["all_geo_delta_r2_over_surprisal"] = _safe_float(r2_all - r2_base)
         out["all_geo_cv_mse_reduction"] = _safe_float(_cv_mse_diff(X_base, X_all, y, n_folds=5))
+
+    # Strict confound-controlled + lag-1 spillover regression:
+    # controls = log_freq, log_freq^2, char_len, n_subwords, word_pos, z0_norm,
+    #            surprisal, prev_log_freq, prev_char_len, prev_surprisal, prev_z0_norm
+    sp_recs = [r for r in rt_recs if "prev_surprisal" in r and "prev_log_freq" in r]
+    if len(sp_recs) >= 50:
+        ys = np.asarray([r["rt"] for r in sp_recs], dtype=np.float64)
+        lf = np.asarray([r["log_freq"] for r in sp_recs], dtype=np.float64)
+        X_strict = np.column_stack([
+            lf,
+            lf ** 2,
+            np.asarray([r["char_len"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["n_subwords"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["word_pos"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["z0_norm"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["surprisal"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["prev_log_freq"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["prev_char_len"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["prev_surprisal"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["prev_z0_norm"] for r in sp_recs], dtype=np.float64),
+        ])
+        _, r2_strict, resid_strict, _ = _ols_fit(X_strict, ys)
+        strict_out: Dict = {
+            "n_words": len(sp_recs),
+            "r2_strict_base": _safe_float(r2_strict),
+            "features": {},
+        }
+        strict_cands = [
+            g for g in (
+                "path_length_mean", "log_det_g", "detour_tax", "linearity", "f_decay",
+                "prev_path_length_mean", "prev_log_det_g", "prev_detour_tax", "prev_linearity", "prev_f_decay",
+            ) if g in sp_recs[0]
+        ]
+        for g in strict_cands:
+            gv = np.asarray([r[g] for r in sp_recs], dtype=np.float64)
+            Xf = np.column_stack([X_strict, gv])
+            _, r2f, _, _ = _ols_fit(Xf, ys)
+            st = _ols_coef_stats(Xf, ys, col_idx=X_strict.shape[1])
+            strict_out["features"][g] = {
+                "partial_r": _safe_float(_pearson(gv, resid_strict)),
+                "delta_r2": _safe_float(r2f - r2_strict),
+                "cv_mse_reduction": _safe_float(_cv_mse_diff(X_strict, Xf, ys, n_folds=5)),
+                "beta_std": _safe_float(st["beta_std"]),
+                "t": _safe_float(st["t"]),
+                "p": _safe_float(st["p"]),
+            }
+        if strict_cands:
+            Ga = np.column_stack([np.asarray([r[g] for r in sp_recs]) for g in strict_cands])
+            Xa = np.column_stack([X_strict, Ga])
+            _, r2a, _, _ = _ols_fit(Xa, ys)
+            strict_out["all_geo_delta_r2"] = _safe_float(r2a - r2_strict)
+            strict_out["all_geo_cv_mse_reduction"] = _safe_float(_cv_mse_diff(X_strict, Xa, ys, n_folds=5))
+        out["strict_spillover"] = strict_out
     return out
 
 
@@ -781,10 +862,26 @@ def main():
             )
             for g, fv in rt_res["features"].items():
                 print(
-                    f"    {g:12s}  r={_fmt(fv['pearson_rt'])}  partial_r={_fmt(fv['partial_r_resid_rt'])}  "
-                    f"ΔR²={_fmt(fv['delta_r2_over_surprisal'], '+.5f')}  t={_fmt(fv['t'], '+.2f')} "
-                    f"(p={_fmt(fv['p'], '.2e')})"
+                    f"    {g:16s}  r={_fmt(fv['pearson_rt'])}  partial_r={_fmt(fv['partial_r_resid_rt'])}  "
+                    f"ΔR²={_fmt(fv['delta_r2_over_surprisal'], '+.5f')}  "
+                    f"cv={_fmt(fv['cv_mse_reduction'], '+.2f')}  "
+                    f"t={_fmt(fv['t'], '+.2f')} (p={_fmt(fv['p'], '.2e')})"
                 )
+            ss = rt_res.get("strict_spillover")
+            if ss and "features" in ss:
+                print(
+                    f"  STRICT + spillover (n={ss['n_words']}): "
+                    f"R²_base={_fmt(ss['r2_strict_base'], '.4f')}, "
+                    f"all_geo ΔR²={_fmt(ss.get('all_geo_delta_r2'), '+.5f')}, "
+                    f"cv={_fmt(ss.get('all_geo_cv_mse_reduction'), '+.2f')}"
+                )
+                for g, fv in ss["features"].items():
+                    print(
+                        f"    {g:22s}  pr={_fmt(fv['partial_r'])}  "
+                        f"ΔR²={_fmt(fv['delta_r2'], '+.5f')}  "
+                        f"cv={_fmt(fv['cv_mse_reduction'], '+.2f')}  "
+                        f"t={_fmt(fv['t'], '+.2f')} (p={_fmt(fv['p'], '.2e')})"
+                    )
 
         del model
         if device.type == "cuda":
