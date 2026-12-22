@@ -49,6 +49,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 
 from hf_riemann import RiemannianLMForCausalLM
 from riemannian_model import get_device
@@ -365,16 +366,20 @@ def extract_word_records(
         if len(ids) < 2 or not spans:
             continue
         x = torch.tensor([ids], dtype=torch.long, device=device)
-        out = model.compute_sequence_log_likelihoods(x, n_steps=steps, return_telemetry=has_ode)
-        surp = out["surprisal"][0].float().cpu().numpy()  # (L-1,)
+        logits, telemetry = model.model.forward_logits(x, n_steps=steps, return_telemetry=has_ode)
+        log_probs = F.log_softmax(logits[:, :-1, :].float(), dim=-1)
+        targets = x[:, 1:]
+        surp = -log_probs.gather(dim=-1, index=targets.unsqueeze(-1)).squeeze(-1)[0].cpu().numpy()
+        # Next-token predictive entropy H(p(. | x_{<=t})) in nats
+        entropy = -(log_probs.exp() * log_probs).sum(dim=-1)[0].cpu().numpy()
         tot_nll += float(surp.sum())
         tot_tok += int(surp.size)
 
         geo_np: Dict[str, np.ndarray] = {}
-        if has_ode:
+        if has_ode and telemetry is not None:
             for k in GEO_METRICS:
-                if k in out:
-                    geo_np[k] = out[k][0].float().cpu().numpy()  # (L,)
+                if k in telemetry:
+                    geo_np[k] = telemetry[k][0].float().cpu().numpy()  # (L,)
 
         z0_norm_np = None
         if has_ode:
@@ -410,6 +415,7 @@ def extract_word_records(
                 "char_len": len(cw),
                 "n_subwords": en - st,
                 "surprisal": float(surp[p_st:p_en].sum()),
+                "entropy": float(entropy[p_st:p_en].mean()),
                 "z0_norm": float(z0_norm_np[p_st:p_en].mean()),
             }
             if rts is not None:
@@ -423,6 +429,8 @@ def extract_word_records(
             # Spillover lag-1 covariates (same sentence/chunk only)
             if prev_rec is not None:
                 rec["prev_surprisal"] = prev_rec["surprisal"]
+                rec["prev_entropy"] = prev_rec["entropy"]
+                rec["prev_is_func"] = prev_rec["is_func"]
                 rec["prev_char_len"] = prev_rec["char_len"]
                 rec["prev_n_subwords"] = prev_rec["n_subwords"]
                 rec["prev_clean_word"] = prev_rec["clean_word"]
@@ -545,8 +553,9 @@ def analyze_reading_times(records: List[Dict]) -> Dict:
         out["all_geo_cv_mse_reduction"] = _safe_float(_cv_mse_diff(X_base, X_all, y, n_folds=5))
 
     # Strict confound-controlled + lag-1 spillover regression:
-    # controls = log_freq, log_freq^2, char_len, n_subwords, word_pos, z0_norm,
-    #            surprisal, prev_log_freq, prev_char_len, prev_surprisal, prev_z0_norm
+    # controls = log_freq, log_freq^2, char_len, n_subwords, word_pos, is_func,
+    #            z0_norm, surprisal, entropy, prev_log_freq, prev_char_len,
+    #            prev_is_func, prev_surprisal, prev_entropy, prev_z0_norm
     sp_recs = [r for r in rt_recs if "prev_surprisal" in r and "prev_log_freq" in r]
     if len(sp_recs) >= 50:
         ys = np.asarray([r["rt"] for r in sp_recs], dtype=np.float64)
@@ -557,11 +566,15 @@ def analyze_reading_times(records: List[Dict]) -> Dict:
             np.asarray([r["char_len"] for r in sp_recs], dtype=np.float64),
             np.asarray([r["n_subwords"] for r in sp_recs], dtype=np.float64),
             np.asarray([r["word_pos"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["is_func"] for r in sp_recs], dtype=np.float64),
             np.asarray([r["z0_norm"] for r in sp_recs], dtype=np.float64),
             np.asarray([r["surprisal"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["entropy"] for r in sp_recs], dtype=np.float64),
             np.asarray([r["prev_log_freq"] for r in sp_recs], dtype=np.float64),
             np.asarray([r["prev_char_len"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["prev_is_func"] for r in sp_recs], dtype=np.float64),
             np.asarray([r["prev_surprisal"] for r in sp_recs], dtype=np.float64),
+            np.asarray([r["prev_entropy"] for r in sp_recs], dtype=np.float64),
             np.asarray([r["prev_z0_norm"] for r in sp_recs], dtype=np.float64),
         ])
         _, r2_strict, resid_strict, _ = _ols_fit(X_strict, ys)
