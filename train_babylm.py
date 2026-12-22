@@ -72,9 +72,11 @@ def set_rng_state(state: Dict) -> None:
         return
     random.setstate(state["python"])
     np.random.set_state(state["numpy"])
-    torch.set_rng_state(state["torch_cpu"])
+    if "torch_cpu" in state:
+        torch.set_rng_state(state["torch_cpu"].detach().to(device="cpu", dtype=torch.uint8))
     if torch.cuda.is_available() and "torch_cuda" in state:
-        torch.cuda.set_rng_state_all(state["torch_cuda"])
+        cuda_states = [s.detach().to(device="cpu", dtype=torch.uint8) for s in state["torch_cuda"]]
+        torch.cuda.set_rng_state_all(cuda_states)
 
 
 # ── Atomic file save ─────────────────────────────────────────────────────────
