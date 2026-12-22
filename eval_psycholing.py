@@ -292,14 +292,14 @@ def _load_reading_times(path: str, word_col: str, rt_col: str, sent_col: Optiona
 
 
 # ── Exact word-aligned telemetry extraction ──────────────────────────────────
-def _word_to_subwords(tok, words: Sequence[str], bos_id: int, max_len: int) -> Tuple[List[int], List[Tuple[int, int]]]:
+def _word_to_subwords(tok, words: Sequence[str], prefix_id: int, max_len: int) -> Tuple[List[int], List[Tuple[int, int]]]:
     """
     Tokenize words with leading spaces (matching ByteLevel BPE context) and track
     each word's [start, end) span in `input_ids`.
     """
     if tok is None:
         # Synthetic fallback: deterministic hash-based IDs
-        ids = [bos_id]
+        ids = [prefix_id]
         spans = []
         for w in words:
             st = len(ids)
@@ -310,7 +310,7 @@ def _word_to_subwords(tok, words: Sequence[str], bos_id: int, max_len: int) -> T
                 break
         return ids[:max_len], [sp for sp in spans if sp[1] <= max_len]
 
-    ids = [bos_id]
+    ids = [prefix_id]
     spans: List[Tuple[int, int]] = []
     for i, w in enumerate(words):
         piece = w if i == 0 else (" " + w)
@@ -333,6 +333,7 @@ def extract_word_records(
     device: torch.device,
     n_steps: Optional[int] = None,
     collect_endpoints: bool = False,
+    prefix_mode: str = "eos",
 ) -> Tuple[List[Dict], float, Optional[np.ndarray], Optional[np.ndarray]]:
     """
     Run model on sentences and align next-token surprisal + geometric telemetry
@@ -344,7 +345,12 @@ def extract_word_records(
       So target token index `pos` (in [1, len(ids)-1]) maps to index `pos - 1`.
     """
     has_ode = model.model.ode is not None and model.model.metric is not None
-    bos_id = int(getattr(model.config, "bos_token_id", 1))
+    # train_babylm.py separates lines with eos_token_id and never emits bos_token_id,
+    # so defaulting to eos avoids feeding an untrained BOS embedding at position 0.
+    if prefix_mode == "eos":
+        prefix_id = int(getattr(model.config, "eos_token_id", 2))
+    else:
+        prefix_id = int(getattr(model.config, "bos_token_id", 1))
     max_len = int(model.config.seq_len)
     steps = int(model.config.ode_steps_infer if n_steps is None else n_steps)
 
@@ -355,7 +361,7 @@ def extract_word_records(
     labels_list: List[int] = []
 
     for sid, words, rts in sentences:
-        ids, spans = _word_to_subwords(tok, words, bos_id=bos_id, max_len=max_len)
+        ids, spans = _word_to_subwords(tok, words, prefix_id=prefix_id, max_len=max_len)
         if len(ids) < 2 or not spans:
             continue
         x = torch.tensor([ids], dtype=torch.long, device=device)
@@ -630,6 +636,8 @@ def main():
     p.add_argument("--rt-col", default="rt")
     p.add_argument("--sent-col", default="sentence_id")
     p.add_argument("--n-steps", type=int, default=None, help="Override ODE inference steps")
+    p.add_argument("--prefix-mode", choices=["eos", "bos"], default="eos",
+                   help="Context prefix token (default 'eos' to match train_babylm.py packing)")
     p.add_argument("--synthetic", action="store_true", help="Run smoke test on synthetic sentences/RTs")
     p.add_argument("--out-dir", default="eval_psycholing")
     args = p.parse_args()
@@ -695,7 +703,8 @@ def main():
 
         probe_sents = corpus_sents if corpus_sents else rt_sents
         recs, ppl, ep_arr, lb_arr = extract_word_records(
-            model, tok, probe_sents, device, n_steps=args.n_steps, collect_endpoints=has_ode
+            model, tok, probe_sents, device, n_steps=args.n_steps,
+            collect_endpoints=has_ode, prefix_mode=args.prefix_mode,
         )
         attach_log_freq(recs, freq_counts)
         cf_res = analyze_content_vs_function(recs)
@@ -704,7 +713,8 @@ def main():
         rt_res = None
         if rt_sents:
             rt_recs, _, _, _ = extract_word_records(
-                model, tok, rt_sents, device, n_steps=args.n_steps, collect_endpoints=False
+                model, tok, rt_sents, device, n_steps=args.n_steps,
+                collect_endpoints=False, prefix_mode=args.prefix_mode,
             )
             attach_log_freq(rt_recs, freq_counts)
             rt_res = analyze_reading_times(rt_recs)
