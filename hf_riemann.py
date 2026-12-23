@@ -51,6 +51,9 @@ class RiemannianLMConfig(PretrainedConfig):
         integrator: str = "euler",
         ode_hidden_mult: int = 2,
         ode_steps_infer: int = 6,
+        ode_position: str = "end",
+        post_ode_norm: bool = False,
+        scale_logits: bool = True,
         dt: float = 0.1,
         detach_log_det: bool = True,
         pad_token_id: int = 0,
@@ -79,6 +82,9 @@ class RiemannianLMConfig(PretrainedConfig):
         self.integrator = integrator
         self.ode_hidden_mult = int(ode_hidden_mult)
         self.ode_steps_infer = int(ode_steps_infer)
+        self.ode_position = ode_position
+        self.post_ode_norm = bool(post_ode_norm)
+        self.scale_logits = bool(scale_logits)
         self.dt = float(dt)
         self.detach_log_det = bool(detach_log_det)
         self.horizon_radius = float(horizon_radius)
@@ -117,6 +123,9 @@ class RiemannianLMForCausalLM(PreTrainedModel, GenerationMixin):
             log_scale_bound=config.log_scale_bound,
             integrator=config.integrator,
             ode_hidden_mult=config.ode_hidden_mult,
+            ode_position=getattr(config, "ode_position", "end"),
+            post_ode_norm=getattr(config, "post_ode_norm", False),
+            scale_logits=getattr(config, "scale_logits", True),
             dt=config.dt,
             detach_log_det=config.detach_log_det,
             pad_token_id=config.pad_token_id,

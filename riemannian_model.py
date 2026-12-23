@@ -827,6 +827,162 @@ class CausalTransformerBackbone(nn.Module):
         return self.norm(h)
 
 
+class _RMSNorm(nn.Module):
+    def __init__(self, dim: int, eps: float = 1e-6):
+        super().__init__()
+        self.eps = eps
+        self.weight = nn.Parameter(torch.ones(dim))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        with _autocast_disabled(x.device):
+            xf = x.float()
+            rms = torch.rsqrt(xf.pow(2).mean(dim=-1, keepdim=True) + self.eps)
+            out = xf * rms * self.weight.float()
+        return out.to(x.dtype)
+
+
+def _apply_rope(q: torch.Tensor, k: torch.Tensor, theta: float = 10000.0) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Rotary Position Embeddings (dynamic, no persistent=False buffer)."""
+    T = q.shape[2]
+    hd = q.shape[3]
+    half = hd // 2
+    with _autocast_disabled(q.device):
+        inv_freq = 1.0 / (theta ** (torch.arange(0, hd, 2, device=q.device, dtype=torch.float32) / hd))
+        pos = torch.arange(T, device=q.device, dtype=torch.float32)
+        freqs = torch.outer(pos, inv_freq)
+        cos = freqs.cos()[None, None, :, :]
+        sin = freqs.sin()[None, None, :, :]
+
+        def _rot(t: torch.Tensor) -> torch.Tensor:
+            tf = t.float()
+            t1, t2 = tf[..., :half], tf[..., half:]
+            out = torch.cat([t1 * cos - t2 * sin, t1 * sin + t2 * cos], dim=-1)
+            return out.to(t.dtype)
+
+        return _rot(q), _rot(k)
+
+
+class _ModernCausalSelfAttention(nn.Module):
+    """Causal self-attention with per-head QK-Norm and RoPE."""
+    def __init__(self, d_model: int, n_heads: int, dropout: float = 0.1, rope_theta: float = 10000.0):
+        super().__init__()
+        if d_model % n_heads != 0:
+            raise ValueError(f"d_model ({d_model}) must be divisible by n_heads ({n_heads})")
+        self.n_heads = n_heads
+        self.head_dim = d_model // n_heads
+        if self.head_dim % 2 != 0:
+            raise ValueError(f"head_dim ({self.head_dim}) must be even for RoPE")
+        self.dropout = dropout
+        self.rope_theta = float(rope_theta)
+        self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)
+        self.q_norm = _RMSNorm(self.head_dim)
+        self.k_norm = _RMSNorm(self.head_dim)
+        self.proj = nn.Linear(d_model, d_model, bias=False)
+        self.resid_drop = nn.Dropout(dropout)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        B, T, C = x.shape
+        qkv = self.qkv(x).reshape(B, T, 3, self.n_heads, self.head_dim)
+        q, k, v = qkv.permute(2, 0, 3, 1, 4).unbind(dim=0)
+        q = self.q_norm(q)
+        k = self.k_norm(k)
+        q, k = _apply_rope(q, k, theta=self.rope_theta)
+        drop_p = self.dropout if self.training else 0.0
+        y = F.scaled_dot_product_attention(q, k, v, attn_mask=None, dropout_p=drop_p, is_causal=True)
+        y = y.transpose(1, 2).contiguous().reshape(B, T, C)
+        return self.resid_drop(self.proj(y))
+
+
+class _SwiGLUFFN(nn.Module):
+    def __init__(self, d_model: int, dropout: float = 0.1):
+        super().__init__()
+        # Param-matched to 4*d GELU FFN: ~ (8/3)*d rounded to multiple of 64
+        hidden = int(math.ceil((8.0 * d_model / 3.0) / 64.0) * 64)
+        self.w1 = nn.Linear(d_model, hidden, bias=False)
+        self.w2 = nn.Linear(d_model, hidden, bias=False)
+        self.w3 = nn.Linear(hidden, d_model, bias=False)
+        self.drop = nn.Dropout(dropout)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.drop(self.w3(F.silu(self.w1(x)) * self.w2(x)))
+
+
+class _ModernTransformerBlock(nn.Module):
+    def __init__(self, d_model: int, n_heads: int, dropout: float = 0.1):
+        super().__init__()
+        self.norm1 = _RMSNorm(d_model)
+        self.attn = _ModernCausalSelfAttention(d_model, n_heads, dropout=dropout)
+        self.norm2 = _RMSNorm(d_model)
+        self.ffn = _SwiGLUFFN(d_model, dropout=dropout)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = x + self.attn(self.norm1(x))
+        x = x + self.ffn(self.norm2(x))
+        return x
+
+
+class ModernCausalTransformerBackbone(nn.Module):
+    """
+    Modern pre-norm causal Transformer: RoPE + QK-Norm + RMSNorm + SwiGLU,
+    initialized with std=0.02 (GPT/Llama standard). Supports optional mid-stack
+    split for placing a Riemannian ODE between attention layers.
+    """
+    def __init__(
+        self,
+        vocab_size: int,
+        d_model: int,
+        n_heads: int,
+        n_layers: int,
+        max_len: int = 512,
+        dropout: float = 0.1,
+        pad_token_id: int = 0,
+        mid_split: Optional[int] = None,
+    ):
+        super().__init__()
+        self.max_len = int(max_len)
+        self.mid_split = mid_split
+        self.embed = nn.Embedding(vocab_size, d_model, padding_idx=pad_token_id)
+        self.drop = nn.Dropout(dropout)
+        self.blocks = nn.ModuleList(
+            [_ModernTransformerBlock(d_model, n_heads, dropout=dropout) for _ in range(n_layers)]
+        )
+        self.mid_norm = _RMSNorm(d_model) if mid_split is not None else None
+        self.norm = _RMSNorm(d_model)
+        self.apply(self._init_weights)
+        if pad_token_id is not None and 0 <= pad_token_id < vocab_size:
+            with torch.no_grad():
+                self.embed.weight[pad_token_id].zero_()
+
+    @staticmethod
+    def _init_weights(module: nn.Module) -> None:
+        if isinstance(module, nn.Linear):
+            nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            if module.bias is not None:
+                nn.init.zeros_(module.bias)
+        elif isinstance(module, nn.Embedding):
+            nn.init.normal_(module.weight, mean=0.0, std=0.02)
+
+    def forward_prefix(self, x: torch.Tensor) -> torch.Tensor:
+        h = self.drop(self.embed(x))
+        end = len(self.blocks) if self.mid_split is None else self.mid_split
+        for block in self.blocks[:end]:
+            h = block(h)
+        if self.mid_norm is not None:
+            return self.mid_norm(h)
+        return self.norm(h)
+
+    def forward_suffix(self, h: torch.Tensor) -> torch.Tensor:
+        if self.mid_split is None:
+            return h
+        for block in self.blocks[self.mid_split:]:
+            h = block(h)
+        return self.norm(h)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        h = self.forward_prefix(x)
+        return self.forward_suffix(h)
+
+
 class TransformerEncoder(nn.Module):
     """Legacy causal Transformer encoder kept for loading old v2 checkpoints."""
     def __init__(self, vocab_size: int, d_model: int, n_heads: int, n_layers: int, max_len: int = 192, dropout: float = 0.1, pad_token_id: int = 0):
@@ -871,6 +1027,9 @@ class RiemannianODEModel(nn.Module):
         integrator: str = "rk4",
         ode_hidden_mult: int = 2,
         ode_checkpoint: bool = False,
+        ode_position: str = "end",
+        post_ode_norm: bool = False,
+        scale_logits: bool = True,
         dt: float = 0.1,
         ode_steps_min: Optional[int] = None,
         ode_steps_max: Optional[int] = None,
@@ -884,6 +1043,9 @@ class RiemannianODEModel(nn.Module):
         self.vocab_size = vocab_size
         self.max_len = max_len
         self.metric_type = metric_type
+        self.backbone_name = backbone
+        self.ode_position = ode_position
+        self.scale_logits = bool(scale_logits)
         self.dt = float(dt)
         self.ode_steps_min = ode_steps_min
         self.ode_steps_max = ode_steps_max
@@ -891,10 +1053,21 @@ class RiemannianODEModel(nn.Module):
         self.pad_token_id = int(pad_token_id)
         self.eos_token_id = int(eos_token_id)
 
+        if ode_position not in ("end", "mid"):
+            raise ValueError(f"Unknown ode_position: {ode_position}")
+        use_mid = (ode_position == "mid") and (metric_type != "none") and (n_layers >= 2)
+        mid_split = (n_layers // 2) if use_mid else None
+
         if backbone == "sdpa":
             self.encoder = CausalTransformerBackbone(
                 vocab_size, d_model, n_heads, n_layers,
                 max_len=max_len, dropout=dropout, pad_token_id=pad_token_id,
+            )
+        elif backbone == "modern":
+            self.encoder = ModernCausalTransformerBackbone(
+                vocab_size, d_model, n_heads, n_layers,
+                max_len=max_len, dropout=dropout, pad_token_id=pad_token_id,
+                mid_split=mid_split,
             )
         elif backbone == "legacy":
             self.encoder = TransformerEncoder(
@@ -904,6 +1077,7 @@ class RiemannianODEModel(nn.Module):
         else:
             raise ValueError(f"Unknown backbone: {backbone}")
 
+        self.use_mid_ode = use_mid and (backbone == "modern")
         self.metric = build_metric(
             metric_type=metric_type,
             dim=d_model,
@@ -926,9 +1100,21 @@ class RiemannianODEModel(nn.Module):
         else:
             self.ode = None
 
+        # Post-ODE normalization prevents ||z_T|| drift when logits are unscaled.
+        if post_ode_norm and self.ode is not None and not self.use_mid_ode:
+            self.post_norm: Optional[nn.Module] = _RMSNorm(d_model) if backbone == "modern" else nn.LayerNorm(d_model)
+        else:
+            self.post_norm = None
+
         # Tied embedding <-> output projection
         self.out_proj = nn.Linear(d_model, vocab_size, bias=False)
         self.out_proj.weight = self.encoder.embed.weight
+
+    def _project_logits(self, h: torch.Tensor) -> torch.Tensor:
+        logits = self.out_proj(h)
+        if self.scale_logits:
+            logits = logits / math.sqrt(self.d_model)
+        return logits
 
     def _resolve_n_steps(self, n_steps: int) -> int:
         if self.training and self.ode_steps_min is not None and self.ode_steps_max is not None:
@@ -943,17 +1129,27 @@ class RiemannianODEModel(nn.Module):
         return_telemetry: bool = False,
     ) -> Tuple[torch.Tensor, Optional[Dict[str, torch.Tensor]]]:
         """Compute causal vocabulary logits and optional per-token geometry telemetry."""
-        z0 = self.encoder(x)
         if self.ode is None or self.metric is None:
-            logits = self.out_proj(z0) / math.sqrt(self.d_model)
-            return logits, None
+            h = self.encoder(x)
+            return self._project_logits(h), None
 
         steps = self._resolve_n_steps(n_steps)
         step_dt = self.dt if dt is None else float(dt)
-        z_final, f_final, _, _, _, token_stats = self.ode.integrate(
-            z0, steps, dt=step_dt, return_token_stats=return_telemetry
-        )
-        logits = self.out_proj(z_final) / math.sqrt(self.d_model)
+
+        if self.use_mid_ode:
+            z0 = self.encoder.forward_prefix(x)
+            z_final, f_final, _, _, _, token_stats = self.ode.integrate(
+                z0, steps, dt=step_dt, return_token_stats=return_telemetry
+            )
+            h_out = self.encoder.forward_suffix(z_final)
+        else:
+            z0 = self.encoder(x)
+            z_final, f_final, _, _, _, token_stats = self.ode.integrate(
+                z0, steps, dt=step_dt, return_token_stats=return_telemetry
+            )
+            h_out = self.post_norm(z_final) if self.post_norm is not None else z_final
+
+        logits = self._project_logits(h_out)
 
         if not return_telemetry:
             return logits, None
@@ -965,31 +1161,30 @@ class RiemannianODEModel(nn.Module):
         token_stats["n_steps"] = torch.tensor(steps, device=x.device)
         return logits, token_stats
 
-    def forward(
+    def compute_losses(
         self,
         x: torch.Tensor,
         targets: torch.Tensor,
         n_steps: int = 6,
         dt: Optional[float] = None,
+        need_z_loss: bool = False,
     ):
-        """
-        Returns:
-            final_loss  : scalar cross-entropy at z_final
-            field_loss  : scalar mean ||f(z_final)||²  (0 for plain Transformer)
-            metric_loss : scalar mean (log det g)²     (0 for plain/Euclidean)
-            diag        : dict   traj_norm, f_decay, log_det, linearity, detour_tax
-        """
-        z0 = self.encoder(x)
-        B, T, _ = z0.shape
+        """Returns (final_loss, field_loss, metric_loss, z_loss, diag)."""
+        B, T = x.shape
 
         if self.ode is None or self.metric is None:
-            logits = self.out_proj(z0) / math.sqrt(self.d_model)
+            h = self.encoder(x)
+            logits = self._project_logits(h)
             final_loss = F.cross_entropy(
                 logits.reshape(B * T, self.vocab_size),
                 targets.reshape(B * T),
                 ignore_index=self.pad_token_id,
             )
             zero = logits.new_zeros((), dtype=torch.float32)
+            z_loss = (
+                torch.logsumexp(logits.float(), dim=-1).pow(2).mean()
+                if need_z_loss else zero
+            )
             diag = {
                 "traj_norm": 0.0,
                 "f_decay": 0.0,
@@ -997,19 +1192,33 @@ class RiemannianODEModel(nn.Module):
                 "linearity": 1.0,
                 "detour_tax": 0.0,
             }
-            return final_loss, zero, zero, diag
+            return final_loss, zero, zero, z_loss, diag
 
         steps = self._resolve_n_steps(n_steps)
         step_dt = self.dt if dt is None else float(dt)
-        z_final, f_final, f0_norm, displacement, linearity, _ = self.ode.integrate(
-            z0, steps, dt=step_dt, return_token_stats=False
-        )
 
-        logits = self.out_proj(z_final) / math.sqrt(self.d_model)
+        if self.use_mid_ode:
+            z0 = self.encoder.forward_prefix(x)
+            z_final, f_final, f0_norm, displacement, linearity, _ = self.ode.integrate(
+                z0, steps, dt=step_dt, return_token_stats=False
+            )
+            h_out = self.encoder.forward_suffix(z_final)
+        else:
+            z0 = self.encoder(x)
+            z_final, f_final, f0_norm, displacement, linearity, _ = self.ode.integrate(
+                z0, steps, dt=step_dt, return_token_stats=False
+            )
+            h_out = self.post_norm(z_final) if self.post_norm is not None else z_final
+
+        logits = self._project_logits(h_out)
         final_loss = F.cross_entropy(
             logits.reshape(B * T, self.vocab_size),
             targets.reshape(B * T),
             ignore_index=self.pad_token_id,
+        )
+        z_loss = (
+            torch.logsumexp(logits.float(), dim=-1).pow(2).mean()
+            if need_z_loss else logits.new_zeros((), dtype=torch.float32)
         )
 
         # Penalty 1: vector field at z_final should settle into a basin.
@@ -1035,6 +1244,25 @@ class RiemannianODEModel(nn.Module):
             "linearity": linearity,
             "detour_tax": detour_tax,
         }
+        return final_loss, field_loss, metric_loss, z_loss, diag
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        targets: torch.Tensor,
+        n_steps: int = 6,
+        dt: Optional[float] = None,
+    ):
+        """
+        Returns:
+            final_loss  : scalar cross-entropy at z_final
+            field_loss  : scalar mean ||f(z_final)||²  (0 for plain Transformer)
+            metric_loss : scalar mean (log det g)²     (0 for plain/Euclidean)
+            diag        : dict   traj_norm, f_decay, log_det, linearity, detour_tax
+        """
+        final_loss, field_loss, metric_loss, _, diag = self.compute_losses(
+            x, targets, n_steps=n_steps, dt=dt, need_z_loss=False
+        )
         return final_loss, field_loss, metric_loss, diag
 
     # ── Generation ───────────────────────────────────────────────────────────
@@ -1059,7 +1287,7 @@ class RiemannianODEModel(nn.Module):
         with torch.no_grad():
             for _ in range(max_new):
                 ctx = torch.tensor(
-                    ids[-self.encoder.pos.num_embeddings:], device=device, dtype=torch.long
+                    ids[-self.max_len:], device=device, dtype=torch.long
                 ).unsqueeze(0)
                 logits, _ = self.forward_logits(ctx, n_steps=n_steps, return_telemetry=False)
                 logits = logits[:, -1, :].squeeze(0).float()
@@ -1107,7 +1335,7 @@ class RiemannianODEModel(nn.Module):
                 candidates = []
                 for ids, score in beams:
                     ctx = torch.tensor(
-                        ids[-self.encoder.pos.num_embeddings:], device=device, dtype=torch.long
+                        ids[-self.max_len:], device=device, dtype=torch.long
                     ).unsqueeze(0)
                     logits, _ = self.forward_logits(ctx, n_steps=n_steps, return_telemetry=False)
                     logits = logits[:, -1, :].squeeze(0).float()

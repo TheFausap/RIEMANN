@@ -17,7 +17,7 @@ class ModelConfig:
     n_enc_layers: int = 4
     seq_len: int = 256
     dropout: float = 0.1
-    backbone: str = "sdpa"                # sdpa (fast Flash/SDPA) | legacy (old v2 ckpts)
+    backbone: str = "sdpa"                # sdpa | modern (RoPE+SwiGLU+RMSNorm+QK-Norm) | legacy
     metric_type: str = "diag_low_rank"    # none | euclidean | diagonal | diag_low_rank | learned | finsler | schwarzschild | kerr
     metric_rank: int = 64
     metric_alpha: float = 0.05
@@ -30,6 +30,9 @@ class ModelConfig:
     integrator: str = "euler"             # euler (fast for training) | rk4 (high accuracy)
     ode_hidden_mult: int = 2
     ode_checkpoint: bool = False          # activation checkpointing per ODE step (saves VRAM)
+    ode_position: str = "end"             # end | mid (modern backbone only)
+    post_ode_norm: bool = False           # RMSNorm/LN after ODE before out_proj
+    scale_logits: bool = True             # divide logits by sqrt(d_model) (false for std=0.02 init)
     detach_log_det: bool = True
     # Schwarzschild/Kerr-specific kwargs
     horizon_radius: float = 1.0
@@ -63,6 +66,7 @@ class TrainingConfig:
     dt: float = 0.1
     lambda_field: float = 1e-4
     lambda_metric: float = 1e-4
+    z_loss_weight: float = 0.0            # optional PaLM/Llama z-loss for logit stability
     streaming: bool = False
     val_split: float = 0.05
     # Milestone checkpoints (in words seen) for AoA / basin-formation evaluation

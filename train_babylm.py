@@ -403,6 +403,9 @@ def _make_model(model_cfg: ModelConfig, train_cfg: TrainingConfig) -> Riemannian
         integrator=model_cfg.integrator,
         ode_hidden_mult=model_cfg.ode_hidden_mult,
         ode_checkpoint=model_cfg.ode_checkpoint,
+        ode_position=model_cfg.ode_position,
+        post_ode_norm=model_cfg.post_ode_norm,
+        scale_logits=model_cfg.scale_logits,
         dt=train_cfg.dt,
         ode_steps_min=train_cfg.ode_steps_min,
         ode_steps_max=train_cfg.ode_steps_max,
@@ -634,13 +637,15 @@ def train(args) -> None:
             tokens_log += n_tok
 
             with torch.amp.autocast(device_type=device.type, dtype=amp_dtype, enabled=use_amp):
-                final_loss, field_loss, metric_loss, diag = model(
-                    x, y, n_steps=train_cfg.ode_steps_train, dt=train_cfg.dt
+                final_loss, field_loss, metric_loss, z_loss, diag = model.compute_losses(
+                    x, y, n_steps=train_cfg.ode_steps_train, dt=train_cfg.dt,
+                    need_z_loss=(train_cfg.z_loss_weight > 0.0),
                 )
                 total_loss = (
                     final_loss
                     + train_cfg.lambda_field * field_loss
                     + train_cfg.lambda_metric * metric_loss
+                    + train_cfg.z_loss_weight * z_loss
                 ) / train_cfg.grad_accum
 
             scaler.scale(total_loss).backward()
