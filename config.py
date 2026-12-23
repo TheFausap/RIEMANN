@@ -67,6 +67,12 @@ class TrainingConfig:
     lambda_field: float = 1e-4
     lambda_metric: float = 1e-4
     z_loss_weight: float = 0.0            # optional PaLM/Llama z-loss for logit stability
+    # Optional Tokenix tokenizer-graph smoothness penalty on embeddings (training only)
+    tokenix_lambda: float = 0.0           # 0.0 disables; Tokenix default is 0.1 (cosine)
+    tokenix_graph: str = "prefix"         # prefix | merge | contain
+    tokenix_mode: str = "cosine"          # cosine | rayleigh
+    tokenix_shuffle: bool = False         # shuffled-graph structural control
+    tokenix_seed: int = 42
     streaming: bool = False
     val_split: float = 0.05
     # Milestone checkpoints (in words seen) for AoA / basin-formation evaluation

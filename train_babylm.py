@@ -508,6 +508,16 @@ def train(args) -> None:
         train_cfg.ode_steps_infer = args.ode_steps
     if args.amp_dtype is not None:
         train_cfg.amp_dtype = args.amp_dtype
+    if args.tokenix_lambda is not None:
+        train_cfg.tokenix_lambda = args.tokenix_lambda
+    if args.tokenix_graph is not None:
+        train_cfg.tokenix_graph = args.tokenix_graph
+    if args.tokenix_mode is not None:
+        train_cfg.tokenix_mode = args.tokenix_mode
+    if args.tokenix_shuffle:
+        train_cfg.tokenix_shuffle = True
+    if args.tokenix_seed is not None:
+        train_cfg.tokenix_seed = args.tokenix_seed
 
     out_dir = args.out_dir
     os.makedirs(out_dir, exist_ok=True)
@@ -532,6 +542,26 @@ def train(args) -> None:
           f"| steps={train_cfg.ode_steps_train} | dt={train_cfg.dt}")
     print(f"  seq_len={model_cfg.seq_len} | vocab={model_cfg.vocab_size} | batch={train_cfg.batch}x{train_cfg.grad_accum}")
     print(f"  params={n_total/1e6:.2f}M (backbone={n_enc/1e6:.2f}M, ode.f={n_ode/1e6:.2f}M, metric={n_met/1e6:.2f}M)")
+    tok_pen = None
+    if train_cfg.tokenix_lambda > 0.0:
+        from tokenix_penalty import build_tokenix_penalty
+
+        cache_dir = args.cache_dir or os.path.join(out_dir, "data_cache")
+        tok_src = args.tokenizer if args.tokenizer else os.path.join(cache_dir, "tokenizer.json")
+        if args.synthetic and not args.tokenizer and not os.path.isfile(tok_src):
+            raise ValueError("--tokenix-lambda > 0 with --synthetic requires --tokenizer <tokenizer.json>")
+        tok_pen = build_tokenix_penalty(
+            tok_src,
+            graph=train_cfg.tokenix_graph,
+            mode=train_cfg.tokenix_mode,
+            shuffle=train_cfg.tokenix_shuffle,
+            seed=train_cfg.tokenix_seed,
+        ).to(device)
+        tag = f"{train_cfg.tokenix_graph}:shuffled" if train_cfg.tokenix_shuffle else train_cfg.tokenix_graph
+        print(
+            f"  tokenix={tag} ({train_cfg.tokenix_mode}, λ={train_cfg.tokenix_lambda:g}) "
+            f"| edges={tok_pen.n_edges:,} | active_vocab={tok_pen.n_active:,}/{tok_pen.n_vocab:,}"
+        )
     print(f"  out_dir={out_dir}")
     print("=" * 72)
 
@@ -613,7 +643,7 @@ def train(args) -> None:
                 ms_path = _save_milestone(out_dir, mw, build_ckpt_payload())
                 print(f"  [milestone] words_seen={words_seen:,} -> {ms_path}")
 
-    running = {"loss": 0.0, "field": 0.0, "logdet": 0.0, "traj": 0.0, "decay": 0.0, "lin": 0.0}
+    running = {"loss": 0.0, "field": 0.0, "logdet": 0.0, "traj": 0.0, "decay": 0.0, "lin": 0.0, "tokx": 0.0}
     n_log = 0
     t_log = time.time()
     tokens_log = 0
@@ -656,6 +686,12 @@ def train(args) -> None:
             step_decay += diag["f_decay"] / train_cfg.grad_accum
             step_lin += diag["linearity"] / train_cfg.grad_accum
 
+        step_tokx = 0.0
+        if tok_pen is not None:
+            tok_raw = tok_pen(model.encoder.embed.weight)
+            scaler.scale(train_cfg.tokenix_lambda * tok_raw).backward()
+            step_tokx = float(tok_raw.item())
+
         scaler.unscale_(opt)
         if model.metric is not None:
             nn.utils.clip_grad_norm_(model.metric.parameters(), 0.5)
@@ -673,6 +709,7 @@ def train(args) -> None:
         running["traj"] += step_traj
         running["decay"] += step_decay
         running["lin"] += step_lin
+        running["tokx"] += step_tokx
         n_log += 1
 
         if train_cfg.log_every > 0 and step % train_cfg.log_every == 0:
@@ -680,11 +717,17 @@ def train(args) -> None:
             tok_s = tokens_log / elapsed
             a = {k: v / n_log for k, v in running.items()}
             lr_now = sched.get_last_lr()[0]
+            tokx_str = ""
+            tokx_rec = {}
+            if tok_pen is not None:
+                edge_cos = tok_pen.edge_cosine(model.encoder.embed.weight)
+                tokx_str = f"  tokx={a['tokx']:.3f}  tcos={edge_cos:+.3f}"
+                tokx_rec = {"tokenix_loss": a["tokx"], "tokenix_edge_cos": edge_cos}
             print(
                 f"step={step:>6}  words={words_seen/1e6:>6.2f}M  ep={sampler.epoch}  "
                 f"loss={a['loss']:.4f}  field={a['field']:.4f}  ld={a['logdet']:+.3f}  "
-                f"traj={a['traj']:.3f}  fDec={a['decay']:.3f}  lin={a['lin']:.3f}  "
-                f"lr={lr_now:.2e}  tok/s={tok_s:,.0f}"
+                f"traj={a['traj']:.3f}  fDec={a['decay']:.3f}  lin={a['lin']:.3f}"
+                f"{tokx_str}  lr={lr_now:.2e}  tok/s={tok_s:,.0f}"
             )
             with open(metrics_path, "a") as f:
                 f.write(
@@ -701,6 +744,7 @@ def train(args) -> None:
                             "traj_norm": a["traj"],
                             "f_decay": a["decay"],
                             "linearity": a["lin"],
+                            **tokx_rec,
                             "lr": lr_now,
                             "tok_s": tok_s,
                         }
@@ -765,6 +809,13 @@ def parse_args():
     p.add_argument("--steps", type=int, default=None)
     p.add_argument("--max-words", type=int, default=None)
     p.add_argument("--amp-dtype", choices=["bf16", "fp16", "fp32"], default=None)
+    p.add_argument("--tokenix-lambda", type=float, default=None,
+                   help="Weight for Tokenix tokenizer-graph smoothness penalty on embeddings")
+    p.add_argument("--tokenix-graph", choices=["prefix", "merge", "contain"], default=None)
+    p.add_argument("--tokenix-mode", choices=["cosine", "rayleigh"], default=None)
+    p.add_argument("--tokenix-shuffle", action="store_true",
+                   help="Shuffle vertex labels (spectrum-matched structural control)")
+    p.add_argument("--tokenix-seed", type=int, default=None)
     return p.parse_args()
 
 
