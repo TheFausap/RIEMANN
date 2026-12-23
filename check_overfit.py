@@ -48,9 +48,40 @@ def inspect_run(metrics_path: str) -> None:
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--root", required=True)
+    p.add_argument("--root", default=None, help="Parent directory of runs or a single run directory")
+    p.add_argument("paths", nargs="*", help="Optional run dirs, parent dirs, or metrics.jsonl paths")
     args = p.parse_args()
-    for mp in sorted(glob.glob(os.path.join(args.root, "*", "metrics.jsonl"))):
+
+    candidates = []
+    inputs = list(args.paths)
+    if args.root:
+        inputs.insert(0, args.root)
+    if not inputs:
+        p.error("Provide --root <dir> or one or more run directories.")
+
+    for target in inputs:
+        direct = os.path.join(target, "metrics.jsonl")
+        if os.path.isfile(target):
+            candidates.append(target)
+        elif os.path.isfile(direct):
+            candidates.append(direct)
+        else:
+            candidates.extend(sorted(glob.glob(os.path.join(target, "*", "metrics.jsonl"))))
+
+    # Deduplicate while preserving order
+    seen = set()
+    unique = []
+    for mp in candidates:
+        ap = os.path.abspath(mp)
+        if ap not in seen:
+            seen.add(ap)
+            unique.append(mp)
+
+    if not unique:
+        print(f"No metrics.jsonl found under: {', '.join(inputs)}")
+        return
+
+    for mp in unique:
         inspect_run(mp)
 
 
