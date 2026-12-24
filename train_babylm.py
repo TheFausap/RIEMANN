@@ -429,21 +429,30 @@ def prepare_data(args, model_cfg: ModelConfig, out_dir: str):
         meta = {"words_per_token": 0.8, "total_words": int(n_train * 0.8), "total_tokens": n_train}
         return train_tokens, val_tokens, meta
 
-    if not args.data_dir:
-        raise ValueError("Provide --data-dir (or --synthetic for smoke testing).")
+    if not args.data_dir and not args.cache_dir:
+        raise ValueError("Provide --data-dir (or a populated --cache-dir, or --synthetic for smoke testing).")
 
     cache_dir = args.cache_dir or os.path.join(out_dir, "data_cache")
     os.makedirs(cache_dir, exist_ok=True)
     tok_path = os.path.join(cache_dir, "tokenizer.json")
 
-    train_files = list_corpus_files(args.data_dir)
+    train_files = None
+
+    def _get_train_files():
+        nonlocal train_files
+        if train_files is None:
+            if not args.data_dir:
+                raise ValueError("Provide --data-dir (or reuse a populated --cache-dir).")
+            train_files = list_corpus_files(args.data_dir)
+        return train_files
+
     if args.tokenizer:
         tok = load_local_tokenizer(args.tokenizer)
     elif os.path.isfile(tok_path):
         tok = load_local_tokenizer(tok_path)
         print(f"Loaded existing tokenizer -> {tok_path}")
     else:
-        train_bpe_tokenizer(train_files, vocab_size=model_cfg.vocab_size, out_path=tok_path)
+        train_bpe_tokenizer(_get_train_files(), vocab_size=model_cfg.vocab_size, out_path=tok_path)
         tok = load_local_tokenizer(tok_path)
 
     actual_vocab = tok.get_vocab_size()
@@ -457,7 +466,7 @@ def prepare_data(args, model_cfg: ModelConfig, out_dir: str):
         with open(train_meta) as f:
             meta = json.load(f)
     else:
-        meta = tokenize_to_bin(train_files, tok, train_bin, train_meta, eos_token_id=model_cfg.eos_token_id)
+        meta = tokenize_to_bin(_get_train_files(), tok, train_bin, train_meta, eos_token_id=model_cfg.eos_token_id)
 
     dtype = np.dtype(meta["dtype"])
     train_tokens = np.memmap(train_bin, dtype=dtype, mode="r")

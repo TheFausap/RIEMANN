@@ -17,7 +17,7 @@
 \maketitle
 
 \begin{abstract}
-Standard autoregressive Transformers and Euclidean Neural ODEs evolve token representations inside a flat, uniform geometry. Under the data-constrained \textbf{BabyLM Strict-Small} budget (10M words, $\le 10$ epochs, from-scratch tokenizer, no external weights), we investigate whether equipping a causal language model with a learned, position-dependent Riemannian manifold $dz/dt = g^{-1}(z) f_\theta(z)$ improves syntactic competence, training stability, and alignment with human sentence processing. First, we diagnose a numerical pathology in constant-base low-rank metrics $g(z) = \epsilon I + \alpha U(z)^\top U(z)$ with $\epsilon < 1$: pinning $d-r$ orthogonal eigenvalues at $\epsilon$ forces the $r$ active eigenvalues to reach $\epsilon^{-(d-r)/r}$ to satisfy volume preservation ($\log\det g \approx 0$), causing an artificial ``friction cliff'' at $r=24$ ($\bar{\lambda} \approx 10^{15}$) and overflowing \texttt{float32} at $r=16$ ($\bar{\lambda} \approx 10^{23}$). We eliminate this pathology with a diagonal-plus-low-rank parameterization $g(z) = \mathrm{diag}(e^{s(z)}) + \alpha U(z)^\top U(z)$ solved in \texttt{float32} via a single Cholesky factorization inside a \texttt{bfloat16} causal SDPA Transformer backbone. Across 3-seed ablations ($n=3$, 95.1M words seen), our attention-matched rotating low-rank model (\texttt{diag\_lr\_r16\_L7}) matches a plain 7-layer Transformer on validation perplexity ($70.36 \pm 0.32$ vs.\ $70.08 \pm 1.38$; Welch $t=+0.34$, $18.6\times$ lower variance), significantly outperforms Euclidean ($71.89 \pm 0.17$, $t=-7.31$) and diagonal ($71.46 \pm 0.14$, $t=-5.45$) ODEs, achieves the highest \textbf{BLiMP} accuracy across all 67,000 minimal pairs ($60.60 \pm 0.10\%$ vs.\ $60.04 \pm 0.51\%$ plain), and yields 100\% seed-consistent minimal-pair geometric separation (ungrammatical sentences incur higher detour tax, lower linearity, longer paths, and higher $\log\det g$). Finally, on \textbf{Natural Stories} self-paced reading times ($n=10{,}110$ words), continuous-time ODE geometry explains significant out-of-sample variance \emph{beyond} 15 strict controls including causal surprisal, predictive entropy, function-word status, encoder norm $\|z_0\|$, frequency squared, and lag-1 spillover---with rotating low-rank metrics explaining roughly twice the unique variance ($\Delta R^2 \approx +0.012$ at $L=4$, $+0.0087$ at $L=7$) of flat or axis-aligned controls ($\Delta R^2 \approx +0.006$).
+Standard autoregressive Transformers and Euclidean Neural ODEs evolve token representations inside a flat, uniform geometry. Under the data-constrained \textbf{BabyLM Strict-Small} budget (10M words, $\le 10$ epochs, from-scratch tokenizer, no external weights), we investigate whether equipping a causal language model with a learned, position-dependent Riemannian manifold $dz/dt = g^{-1}(z) f_\theta(z)$ improves syntactic competence, training stability, and alignment with human sentence processing. First, we diagnose a numerical pathology in constant-base low-rank metrics $g(z) = \epsilon I + \alpha U(z)^\top U(z)$ with $\epsilon < 1$: pinning $d-r$ orthogonal eigenvalues at $\epsilon$ forces the $r$ active eigenvalues to reach $\epsilon^{-(d-r)/r}$ to satisfy volume preservation ($\log\det g \approx 0$), causing an artificial ``friction cliff'' at $r=24$ ($\bar{\lambda} \approx 10^{15}$) and overflowing \texttt{float32} at $r=16$ ($\bar{\lambda} \approx 10^{23}$). We eliminate this pathology with a diagonal-plus-low-rank parameterization $g(z) = \mathrm{diag}(e^{s(z)}) + \alpha U(z)^\top U(z)$ solved in \texttt{float32} via a single Cholesky factorization inside a \texttt{bfloat16} causal Transformer backbone. Across 3-seed SDPA ablations ($n=3$, 95.1M words seen, \texttt{seq\_len=256}), our attention-matched rotating low-rank model (\texttt{diag\_lr\_r16\_L7}) matches a plain 7-layer Transformer on validation perplexity ($70.36 \pm 0.32$ vs.\ $70.08 \pm 1.38$; $18.6\times$ lower variance), significantly outperforms Euclidean ($71.89 \pm 0.17$, $t=-7.31$) and diagonal ($71.46 \pm 0.14$, $t=-5.45$) ODEs, achieves the highest \textbf{BLiMP} accuracy ($60.60 \pm 0.10\%$ vs.\ $60.04 \pm 0.51\%$ plain), and predicts \textbf{Natural Stories} self-paced reading times ($n=10{,}110$) beyond 15 strict controls and lag-1 spillover. Upgrading the backbone to modern components (RoPE, RMSNorm, SwiGLU, per-head QK-Norm, \texttt{seq\_len=512}, $z$-loss, \texttt{post\_ode\_norm}) drops perplexity by ${\sim}29$ points and raises BLiMP by $+8\text{--}9$ points: across 3 matched seeds, \texttt{modern\_diag\_lr\_r16\_L7\_10k\_reg} significantly outperforms \texttt{modern\_plain\_L7\_10k\_reg} on held-out validation perplexity ($41.11 \pm 0.17$ vs.\ $41.40 \pm 0.07$; paired $\Delta = -0.30 \pm 0.10$, $t = -5.10$, 3/3 seeds), yields unanimous BLiMP curvature separation (\texttt{detour\_tax} $d_z = +0.079$, \texttt{linearity} $d_z = -0.084$, all $p < 10^{-47}$), and explains significant out-of-sample Natural Stories variance across all 3 seeds ($\Delta R^2 = +0.0067 \pm 0.0049$, $\Delta\mathrm{CV} = +10.53 \pm 9.90$), led by unresolved flow residual ($f$-decay and \texttt{prev\_f\_decay}). Finally, single-seed ablations show that placing the ODE at the stack \emph{end} (rather than mid-stack) is critical for downstream syntax and reading-time readout, and adding a BabyLM-compliant tokenizer prefix-graph embedding penalty reaches our lowest validation perplexity ($40.76$ vs.\ $41.34$ spectrum-matched shuffled control, better on 20/20 evaluation steps).
 \end{abstract}
 
 \section{Introduction}
@@ -31,6 +31,7 @@ Our contributions are fourfold:
     \item \textbf{Attention-matched, multi-seed BabyLM ablations.} We separate \emph{ODE geometry} from \emph{attention depth} by comparing $L=4$ parameter-matched models against $L=7$ attention-matched models across 3 seeds each (18 total runs, 95.1M words seen per run). We expose a Hugging Face \texttt{PreTrainedModel} wrapper verified to achieve exact $0.0$ logit parity with native PyTorch checkpoints.
     \item \textbf{Competitive syntactic accuracy with lower variance.} Our flagship rotating low-rank model (\texttt{diag\_lr\_r16\_L7}) matches the plain Transformer on perplexity ($70.36 \pm 0.32$ vs.\ $70.08 \pm 1.38$), cuts seed variance by $18.6\times$, outperforms Euclidean and diagonal ODEs ($t=-7.31, -5.45$), and achieves the best BLiMP score ($60.60 \pm 0.10\%$).
     \item \textbf{Rigorous psycholinguistic bridge.} On Natural Stories self-paced reading times ($n=10{,}110$) and 67,000 BLiMP minimal pairs, we test both global basin formation across training milestones and out-of-sample reading-time prediction beyond 15 confound controls and lag-1 spillover. We report effect sizes and negative/null results honestly alongside our strongest findings.
+    \item \textbf{Modernized backbone and tokenizer-graph ablations.} Upgrading to RoPE, RMSNorm, SwiGLU, per-head QK-Norm, and \texttt{seq\_len=512} reduces validation perplexity to $41.11 \pm 0.17$ (paired $-0.30$ vs.\ plain, $t=-5.10$, 3/3 seeds) and lifts BLiMP to $68.55\text{--}69.97\%$, while isolating ODE placement (\texttt{end} vs.\ \texttt{mid}), dropout/weight-decay trade-offs, and a spectrum-matched tokenizer prefix-graph regularizer (\texttt{Tokenix}).
 \end{enumerate}
 
 \section{Architecture and Metric Parameterization}
@@ -110,6 +111,7 @@ All learned metrics stay volume-balanced near zero ($\log\det g \in [-0.089, -0.
 \begin{table}[t]
 \centering
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccccc}
 \toprule
 Model & $n$ & $L$ & Val PPL $\downarrow$ & Linearity & Detour (\%) & $\log\det g$ & $f$-decay & tok/s \\
@@ -124,7 +126,7 @@ Model & $n$ & $L$ & Val PPL $\downarrow$ & Linearity & Detour (\%) & $\log\det g
 \texttt{diag\_lr\_r16}     & 3 & 4 & $80.88 \pm 1.89$ & $0.889 \pm 0.020$ & $12.6 \pm 2.6$ & $-0.089 \pm 0.013$ & $0.004 \pm 0.000$ & 28,646 \\
 \texttt{diag\_lr\_r64}     & 1 & 4 & $78.11$          & $0.920$           & $8.7$          & $-0.075$           & $0.006$          & 7,114 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{BabyLM Strict-Small results (95.1M words seen, 10 epochs, \texttt{seq\_len=256}, $V=8{,}192$, mean $\pm$ SD across $n$ seeds).}
 \label{tab:main}
 \end{table}
@@ -144,6 +146,7 @@ We also compare sentence-averaged Riemannian geometry on ungrammatical minus gra
 \begin{table}[t]
 \centering
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
 Model & $n$ & BLiMP \texttt{acc\_sum} (\%) & BLiMP \texttt{acc\_mean} (\%) & Minimal-pair $\Delta$ (\texttt{bad} $-$ \texttt{good}) \\
@@ -156,7 +159,7 @@ Model & $n$ & BLiMP \texttt{acc\_sum} (\%) & BLiMP \texttt{acc\_mean} (\%) & Min
 \texttt{diag\_lr\_r16}     & 3 & $59.03 \pm 0.83$ & $59.29 \pm 0.68$ & detour/lin negative (all 3 seeds) \\
 \texttt{diag\_lr\_r64}     & 1 & $59.41$          & $59.66$          & $\log\det g < 0$ ($d_z = -0.065$) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Full 67,000-pair BLiMP accuracy (mean $\pm$ SD) and sentence-level minimal-pair geometric shifts.}
 \label{tab:blimp}
 \end{table}
@@ -179,6 +182,7 @@ We evaluate all 10,256 words of the \textbf{Natural Stories} self-paced reading 
 \begin{table}[t]
 \centering
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccl}
 \toprule
 Model & $n$ & PPL & \texttt{ep\_sep} & \texttt{STRICT15} $\Delta R^2$ & 5-fold $\Delta\text{CV}$ & Consistent predictors ($t$-stats) \\
@@ -191,7 +195,7 @@ Model & $n$ & PPL & \texttt{ep\_sep} & \texttt{STRICT15} $\Delta R^2$ & 5-fold $
 \texttt{diag\_lr\_r16} ($L=4$) & 3 & 92.42 & 0.0227 & $\mathbf{+0.01214 \pm 0.00215}$ & $\mathbf{+20.92 \pm 5.17}$ & \texttt{plm}, \texttt{lin} ($+$), \texttt{f\_decay} ($+$) \\
 \texttt{diag\_lr\_r64} ($L=4$) & 1 & 92.20 & 0.0265 & $\mathbf{+0.01329}$ & $\mathbf{+23.78}$ & \texttt{plm} $-8.17$; \texttt{detour} $-5.75$; \texttt{lin} $+5.64$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Natural Stories self-paced reading times under the 15-control \texttt{STRICT15} + lag-1 spillover regression ($n=10{,}110$ words). \texttt{plm} = per-subword mean path length; \texttt{ep\_sep} = content-vs-function endpoint cosine separation. For the earlier 11-control regression where all 3 seeds of \texttt{euclidean\_L7}/\texttt{diagonal\_L7} were evaluated, rotating low-rank \texttt{diag\_lr\_r16} ($L=4$) beat \texttt{euclidean\_L4} by $1.82\times$ in $\Delta R^2$ ($t=+3.27$) and \texttt{diagonal\_L4} by $2.02\times$ ($t=+3.04$).}
 \label{tab:rt}
 \end{table}
@@ -203,17 +207,83 @@ Table~\ref{tab:rt} yields three central findings:
     \item \textbf{Spillover detour tax appears cleanly in \texttt{diag\_lr\_r16\_L7}.} Across all 3 seeds of our flagship $L=7$ model, higher \emph{lag-1} detour tax (\texttt{prev\_detour\_tax}) predicts slower reading on the following word ($t = +3.26, +4.78, +2.34$, all $p \le 0.019$; \texttt{prev\_linearity} $t = -3.29, -4.77, -2.43$). Interestingly, contemporaneous \texttt{detour\_tax} in the $L=4$ low-rank models shows the opposite sign ($t=-6.53, -3.77, -5.72$), suggesting an interaction between residual depth and curved routing that merits further study.
 \end{enumerate}
 
+\section{Modern Causal Backbone and Structural Ablations}
+To test whether Riemannian ODE geometry remains beneficial on a strong, competitive architecture under the same Strict-Small budget (95.1M words seen, same from-scratch $V=8{,}192$ tokenizer), we replace the SDPA backbone with a modern causal Transformer (\texttt{backbone="modern"}): dynamic rotary positional embeddings (RoPE), per-head QK-Norm, RMSNorm, parameter-matched SwiGLU FFNs (\texttt{hidden=1024} at $d=384$), $\mathcal{N}(0, 0.02)$ initialization (\texttt{scale\_logits=False}), and \texttt{seq\_len=512} (effective batch $16 \times 2 = 32$ sequences, $16{,}384$ tokens/step, ${\sim}9{,}507$ words/step). We train with AdamW ($\text{lr}=8\times 10^{-4}$, 300-step warmup, cosine decay to $1\%$, $z$-loss $10^{-4}$) for $10{,}000$ steps (95.1M words). Our flagship regularized configuration (\texttt{10k\_reg}) uses dropout $0.2$, weight decay $0.2$, and \texttt{post\_ode\_norm=True} (RMSNorm after the ODE before the tied LM head). Parameter counts are $15.54$M for \texttt{modern\_plain\_L7} and $18.06$M for \texttt{modern\_diag\_lr\_r16\_L7} ($+1.18$M \texttt{ode.f}, $+1.33$M metric).
+
+\subsection{Three-Seed Headline Results (\texttt{10k\_reg})}
+Table~\ref{tab:modern3} summarizes the 3-seed comparison ($s42, s43, s44$). Upgrading from SDPA (\texttt{seq\_len=256}) to the modern recipe (\texttt{seq\_len=512}) lowers validation perplexity by ${\sim}29$ points ($70.36 \to 41.11$), lowers held-out dev perplexity by ${\sim}21$ points (${\sim}86 \to 65.06$), and raises 67k-pair BLiMP accuracy by $+7.95$ points ($60.60\% \to 68.55\%$). Crucially, at matched depth and budget, the Riemannian ODE \textbf{strictly beats the plain Transformer on validation perplexity on all 3 seeds} with zero interval overlap (ODE: $[40.95, 41.09, 41.28]$ vs.\ plain: $[41.34, 41.40, 41.47]$; paired $\Delta = -0.30 \pm 0.10$, $t = -5.10$).
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Metric & \texttt{modern\_plain\_L7\_10k\_reg} ($n=3$) & \texttt{modern\_diag\_lr\_r16\_L7\_10k\_reg} ($n=3$) & Paired $\Delta$ (ODE $-$ plain) \\
+\midrule
+Best \texttt{val\_loss} $\downarrow$ & $3.7234 \pm 0.0016$ & $\mathbf{3.7161 \pm 0.0041}$ & $\mathbf{-0.0073 \pm 0.0025}$ ($t=-5.13$, 3/3) \\
+Best \texttt{val\_ppl} $\downarrow$  & $41.40 \pm 0.07$    & $\mathbf{41.11 \pm 0.17}$    & $\mathbf{-0.30 \pm 0.10}$ ($t=-5.10$, 3/3) \\
+Dev \texttt{ppl} (\texttt{eval\_psycholing}) & $65.47 \pm 1.17$ & $65.06 \pm 1.61$ & $-0.42 \pm 0.51$ ($t=-1.42$, 2/3) \\
+BLiMP \texttt{acc\_sum} (\%) & $68.44 \pm 0.15$ & $68.55 \pm 0.46$ & $+0.11 \pm 0.31$ ($t=+0.61$, 2/3) \\
+BLiMP \texttt{acc\_mean} (\%) & $67.24 \pm 0.06$ & $67.47 \pm 0.60$ & $+0.23 \pm 0.56$ ($t=+0.72$, 2/3) \\
+\texttt{ep\_sep} (Ct vs.\ Fn $z_T$) & -- & $0.0260 \pm 0.0003$ & -- \\
+Ct vs.\ Fn \texttt{path\_length} $d_{\text{ctrl}}$ & -- & $+0.278 \pm 0.008$ & all 3 seeds $p \le 1.5\times 10^{-8}$ \\
+Throughput (tok/s, L4) & ${\sim}86{,}000$ & ${\sim}23{,}400$ & $3.67\times$ overhead (down from $6.0\times$) \\
+\bottomrule
+\end{tabular}}
+\caption{Modern backbone 3-seed comparison (\texttt{dropout=0.2}, \texttt{wd=0.2}, \texttt{seq\_len=512}, 95.1M words seen). Relative ODE compute overhead shrinks from $6.0\times$ (SDPA) to $3.67\times$ (modern).}
+\label{tab:modern3}
+\end{table}
+
+\paragraph{Minimal-Pair Geometry (BLiMP, 67k pairs/seed).} Sentence-level geometric separation between ungrammatical and grammatical twins strengthens roughly $2.5\text{--}3\times$ over the SDPA suite: \texttt{detour\_tax} is unanimously positive ($d_z = +0.079 \pm 0.019$; $t = +23.42, +23.56, +14.64$; all $p < 10^{-47}$) and \texttt{linearity} is unanimously negative ($d_z = -0.084 \pm 0.020$; $t = -24.45, -25.45, -15.75$; all $p < 10^{-55}$). Notably, raw \texttt{path\_length} \emph{flips negative} relative to SDPA ($d_z = -0.117 \pm 0.028$; $t = -22.12, -32.52, -36.10$), showing that scale-free curvature—not total arc length—is the invariant signature of syntactic violation across backbones. Across these three \texttt{0.2/0.2} seeds, \texttt{log\_det\_g} ($d_z = -0.006 \pm 0.014$) and $f$-decay ($d_z = -0.003 \pm 0.012$) average near zero and are reported as nulls.
+
+\paragraph{Natural Stories \texttt{STRICT15} Reading Times (3 seeds).} Across all 3 seeds ($n=10{,}110$), ODE geometry adds positive out-of-sample variance ($\Delta R^2 = +0.0067 \pm 0.0049$, $\Delta\mathrm{CV} = +10.53 \pm 9.90$; per seed: $+21.61, +2.57, +7.40$). Four predictors are unanimously sign-consistent and significant on every seed: \textbf{$f$-decay} ($r_{\text{partial}} = +0.044 \pm 0.027$; $t = +8.07, +2.72, +3.63$; all $p < 0.007$), \textbf{\texttt{prev\_f\_decay}} ($r_{\text{partial}} = +0.053 \pm 0.019$; $t = +7.73, +4.31, +4.81$; all $p < 2\times 10^{-5}$), \textbf{\texttt{plm}} ($r_{\text{partial}} = -0.036 \pm 0.011$; $t = -5.42, -3.05, -3.93$), and \textbf{\texttt{prev\_plm}} ($r_{\text{partial}} = -0.046 \pm 0.010$; $t = -5.13, -4.13, -5.95$). We note two honest nuances: (i) seed 42 achieves a much stronger fit ($\Delta\mathrm{CV} = +21.61$ vs.\ $+2.57/+7.40$), coinciding with its lower dev PPL ($63.23$ vs.\ $66.25/65.69$) and ${\sim}2\times$ larger partial correlations on $f$-decay ($+0.075$ vs.\ $+0.025/+0.033$) and \texttt{prev\_f\_decay} ($+0.074$ vs.\ $+0.040/+0.044$); and (ii) a correlation diagnostic confirms \texttt{detour\_tax} and \texttt{linearity} are near-exact mirrors ($r = -0.997$, so they represent a single curvature dimension) and correlate only weakly with $f$-decay ($r = +0.093$) but strongly with causal surprisal ($r = +0.286$ and $+0.243$, respectively). Once surprisal and 15 covariates are partialed out, $f$-decay remains strongly positive while \texttt{detour\_tax} turns negative on all 3 seeds ($r_{\text{partial}} = -0.030 \pm 0.027$; \texttt{prev\_detour\_tax} is inconsistent across seeds).
+
+\subsection{Exploratory Single-Seed Ablations ($n=1$, seed 42)}
+Table~\ref{tab:modern_abl} isolates three architectural and regularization choices before committing compute to multi-seed runs. Because $n=1$, these are reported as directional ablations rather than significance claims.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Variant (\texttt{s42}) & Words & \texttt{val\_ppl} & Dev \texttt{ppl} & BLiMP \texttt{sum/mean} & BLiMP \texttt{lin} $d_z$ & \texttt{STRICT15} $\Delta R^2 / \Delta\mathrm{CV}$ \\
+\midrule
+\texttt{plain\_L7} ($0.1/0.1$) & 71.3M & 41.51 & 65.67 & 69.19 / 68.07 & -- & -- \\
+\texttt{ode\_end} ($0.1/0.1$, post-norm) & 71.3M & 41.26 & 64.68 & 69.97 / \textbf{68.92} & $-0.110$ & $+0.00653 / +9.35$ \\
+\texttt{ode\_mid} ($0.1/0.1$, no post-norm) & 71.3M & 41.26 & 64.41 & 69.27 / 68.20 & $-0.052$ & $+0.00159 / -0.95$ \\
+\midrule
+\texttt{plain\_L7\_10k} ($0.1/0.1$) & 95.1M & 40.88 & 65.02 & \textbf{70.01} / 68.83 & -- & -- \\
+\texttt{ode\_end\_10k} ($0.1/0.1$) & 95.1M & 40.82 & 64.51 & 69.92 / 68.79 & $\mathbf{-0.115}$ & $+0.00618 / +9.54$ \\
+\midrule
+\texttt{ode\_end\_10k\_reg} ($0.2/0.2$) & 95.1M & 40.95 & 63.23 & 68.51 / 67.20 & $-0.094$ & $+0.01221 / +21.61$ \\
+\texttt{+ Tokenix prefix} ($\lambda=0.1$) & 95.1M & \textbf{40.76} & \textbf{62.97} & 68.39 / 67.33 & $-0.100$ & $+0.00793 / +12.53$ \\
+\texttt{+ Tokenix shuffled} ($\lambda=0.1$) & 95.1M & 41.34 & 63.02 & 68.28 / 67.25 & $-0.055$ & $\mathbf{+0.01588 / +29.26}$ \\
+\bottomrule
+\end{tabular}}
+\caption{Single-seed (\texttt{s42}) modern backbone ablations testing ODE placement (\texttt{end} vs.\ \texttt{mid}), dropout/weight-decay strength ($0.1/0.1$ vs.\ $0.2/0.2$), and \texttt{Tokenix} cosine prefix-graph embedding regularization vs.\ a spectrum-matched vertex-shuffled control.}
+\label{tab:modern_abl}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{End-of-stack vs.\ mid-stack ODE.} Placing the ODE mid-stack (\texttt{ode\_mid}) produces stronger raw curvature (\texttt{lin} $=0.882$ vs.\ $0.950$, $\log\det g = +0.166$ vs.\ $+0.033$) and identical validation perplexity ($41.26$), yet 3 upper Transformer layers overwrite the flowed geometry before the LM head—collapsing BLiMP minimal-pair separation by $>2\times$ ($d_z=-0.052$ vs.\ $-0.110$) and erasing reading-time generalization ($\Delta\mathrm{CV} = -0.95$ vs.\ $+9.35$).
+    \item \textbf{Regularization trade-off ($0.1/0.1$ vs.\ $0.2/0.2$).} Lighter regularization at full 95.1M words pushes BLiMP to ${\sim}70.0\%$ (both plain $70.01\%$ and ODE $69.92\%$) and yields our sharpest BLiMP minimal-pair curvature ever (\texttt{lin} $d_z = -0.115, t=-29.85$; \texttt{detour\_tax} $d_z = +0.110, t=+28.47$; $f$-decay $d_z = +0.025, t=+6.45$). Heavier \texttt{0.2/0.2} regularization reduces overfitting gap by ${\sim}0.06\text{--}0.07$ nats, improves dev perplexity, doubles \texttt{STRICT15} CV on average, and widens the ODE's paired \texttt{val\_ppl} lead over plain, at the cost of ${\sim}1.5$ BLiMP points on both architectures.
+    \item \textbf{Tokenizer prefix-graph penalty (\texttt{Tokenix}).} Applying a cosine normalised-Laplacian smoothness penalty strictly over the from-scratch BPE prefix-trie and space-variant graph ($t \leftrightarrow \text{`` }t\text{''}$, $9{,}093$ edges, zero external data, zero inference overhead) achieves our lowest \texttt{val\_ppl} ($40.76$) and dev \texttt{ppl} ($62.97$), beating its spectrum-matched shuffled control ($41.34$) on \emph{all 20/20 evaluation steps} ($-0.58$ \texttt{val\_ppl}). Real prefix alignment preserves mean-centred edge cosine ($+0.523$ vs.\ $+0.414$ shuffled despite similar raw penalty $0.373$ vs.\ $0.366$) and nearly $2\times$ stronger BLiMP curvature ($d_z=-0.100$ vs.\ $-0.055$). Remarkably, the shuffled control produced the \emph{highest} \texttt{STRICT15} CV ($+29.26$, $f$-decay $t=+10.17$): forcing unrelated tokens together likely amplifies residual velocity conflict on unexpected words, supporting the interpretation of $f$-decay as an index of latent integration conflict rather than tokenizer-specific alignment.
+\end{itemize}
+
 \section{Limitations and Future Work}
 \begin{itemize}
-    \item \textbf{Seed count and compute:} Our primary ablations use $n=3$ seeds (with $r=64$ limited to 1 seed due to 7.1k\,tok/s throughput on L4). Five seeds and scaling to the 100M-word BabyLM \textbf{Strict} track would further tighten Welch intervals.
+    \item \textbf{Seed count and variance:} Primary SDPA and modernized Path~B comparisons use $n=3$ seeds, while placement, \texttt{0.1/0.1}, and \texttt{Tokenix} ablations in Table~\ref{tab:modern_abl} remain $n=1$ (and $r=64$ SDPA is $n=1$ due to 7.1k\,tok/s throughput). Scaling \texttt{Tokenix} and the 100M-word BabyLM \textbf{Strict} track to 3--5 seeds would tighten intervals and explain the seed-to-seed variance observed in \texttt{STRICT15} ($\Delta\mathrm{CV} \in [+2.57, +21.61]$).
+    \item \textbf{Redundancy and suppression in reading-time predictors:} \texttt{detour\_tax} and \texttt{linearity} are nearly exact opposites ($r=-0.997$) and should be interpreted as a single curvature feature. Because contemporaneous \texttt{detour\_tax} flips from positive raw correlation ($r \approx +0.09$) to negative partial correlation after controlling for surprisal ($r \approx +0.29$), targeted over-adjustment tests (e.g., partialing out covariates stepwise) are needed to distinguish resolved-curvature speedup from statistical suppression.
     \item \textbf{Additional benchmarks and corpora:} Extending evaluation to BLiMP-supplement, EWoK, AoA benchmarks, and a second reading-time modality (e.g., Provo eye-tracking) will test cross-task and cross-paradigm generalization.
     \item \textbf{Localized minimal-pair probing:} Measuring geometry specifically at the differing token(s) of BLiMP minimal pairs—rather than sentence means—will quantify the undiluted effect size $d_z$.
-    \item \textbf{Interpretable low-rank factorizations:} \texttt{diag\_lr\_r16\_L7} runs at $26.9$k\,tok/s ($6\times$ slower than \texttt{plain\_L7}); exploring shared orthonormal gated bases $B^\top \mathrm{diag}(e^{w(z)}) B$ offers a promising path to $O(Nrd)$ closed-form speed with directly interpretable semantic axes.
+    \item \textbf{Interpretable low-rank factorizations:} \texttt{diag\_lr\_r16\_L7} runs at $23.4\text{--}26.9$k\,tok/s ($3.7\text{--}6\times$ slower than \texttt{plain\_L7}); exploring shared orthonormal gated bases $B^\top \mathrm{diag}(e^{w(z)}) B$ offers a promising path to $O(Nrd)$ closed-form speed with directly interpretable semantic axes.
     \item \textbf{Volume-gradient coupling:} Detaching $\log\det g(z_T)$ restricted volume pressure to the metric MLP; ablating \texttt{detach\_log\_det=False} could strengthen content-vs-function curvature separation.
 \end{itemize}
 
 \section{Conclusion}
-Under the strict BabyLM Strict-Small budget, replacing flat Euclidean dynamics with a well-conditioned diagonal-plus-low-rank Riemannian Neural ODE eliminates the $\epsilon^{d-r}$ friction cliff and produces measurable gains in both NLP quality and cognitive alignment. At matched 7-layer attention depth, \texttt{diag\_lr\_r16\_L7} matches a plain Transformer on perplexity with $18.6\times$ lower seed variance, beats Euclidean and diagonal ODEs significantly, tops all baselines on 67,000-pair BLiMP accuracy ($60.60 \pm 0.10\%$) with unanimous minimal-pair geometric shifts, sustains higher endpoint basin separation, and explains substantial out-of-sample human reading-time variance on Natural Stories beyond 15 rigorous psycholinguistic and spillover controls.
+Under the strict BabyLM Strict-Small budget, replacing flat Euclidean dynamics with a well-conditioned diagonal-plus-low-rank Riemannian Neural ODE eliminates the $\epsilon^{d-r}$ friction cliff and produces reproducible gains in both language modeling and cognitive alignment across two distinct backbones. On the SDPA backbone (\texttt{seq\_len=256}), \texttt{diag\_lr\_r16\_L7} matches a plain Transformer with $18.6\times$ lower seed variance, beats Euclidean and diagonal ODEs significantly, tops all baselines on BLiMP ($60.60 \pm 0.10\%$), and doubles unique reading-time variance relative to flat or axis-aligned controls. On a modernized RoPE+SwiGLU+QK-Norm backbone (\texttt{seq\_len=512}), it strictly beats a matched plain Transformer on validation perplexity across all 3 seeds ($41.11 \pm 0.17$ vs.\ $41.40 \pm 0.07$; paired $\Delta = -0.30$, $t = -5.10$), reaches ${\sim}68.6\text{--}70.0\%$ BLiMP with unanimous scale-free curvature separation ($d_z = \pm 0.08\text{--}0.12$), and predicts out-of-sample Natural Stories reading times on every seed ($\Delta\mathrm{CV} = +10.53 \pm 9.90$), anchored by unresolved flow residual ($f$-decay and spillover \texttt{prev\_f\_decay}). Qualitative inspection via \texttt{generate\_text.py} further confirms fluent, grammatically well-formed continuations from 18M parameters trained strictly on 10M words.
 
 \begin{thebibliography}{9}
 \bibitem{warstadt2023babylm}
